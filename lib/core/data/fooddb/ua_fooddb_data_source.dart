@@ -149,7 +149,7 @@ class UAFoodDbDataSource {
     final kindClause = productKind != null ? 'AND v.product_kind = ?' : '';
     final params = <Object?>[
       ftsMatch,
-      if (productKind != null) productKind,
+      ?productKind,
       norm,
       norm,
       norm,

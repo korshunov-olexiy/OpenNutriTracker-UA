@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
@@ -180,10 +181,12 @@ def extract_ukraine_from_parquet(
 
     output_jsonl_gz.parent.mkdir(parents=True, exist_ok=True)
     con = duckdb.connect(":memory:")
-    con.execute("INSTALL httpfs; LOAD httpfs;")
+    src_raw = str(parquet_source)
+    if src_raw.startswith(("http://", "https://")):
+        con.execute("INSTALL httpfs; LOAD httpfs;")
     con.execute("SET threads=4;")
 
-    src_str = str(parquet_source).replace("'", "''")
+    src_str = src_raw.replace("'", "''")
     schema_rows = con.execute(f"DESCRIBE SELECT * FROM read_parquet('{src_str}')").fetchall()
     available_cols = {row[0]: row[1] for row in schema_rows}
 
@@ -212,12 +215,14 @@ def extract_ukraine_from_parquet(
     where_clauses: list[str] = []
     if "countries_tags" in available_cols:
         where_clauses.append("list_contains(countries_tags, 'en:ukraine')")
+        where_clauses.append("list_contains(countries_tags, 'uk:ukraine')")
     if "product_name" in available_cols and "STRUCT" in str(available_cols["product_name"]).upper():
         where_clauses.append("list_has_any(list_transform(product_name, lambda x: x.lang), ['uk'])")
     if "ingredients_text" in available_cols and "STRUCT" in str(available_cols["ingredients_text"]).upper():
         where_clauses.append("list_has_any(list_transform(ingredients_text, lambda x: x.lang), ['uk'])")
-    if not where_clauses:
-        where_clauses.append("starts_with(code, '482')")
+    # Also pre-filter 482 GS1 prefix; Python is_ukrainian_market_product() still requires
+    # secondary UA signals (brand, Cyrillic/UA text, or en:ukraine) so non-UA noise is rejected.
+    where_clauses.append("starts_with(code, '482')")
 
     limit_clause = f"LIMIT {int(limit)}" if limit else ""
     query = f"""
@@ -257,8 +262,8 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
         notes="Open Food Facts bulk product database (ODbL 1.0 / DbCL 1.0), filtered for Ukrainian market.",
     )
 
-    def __init__(self, parquet_url: str = OFF_PARQUET_URL) -> None:
-        self.parquet_url = parquet_url
+    def __init__(self, parquet_url: str | None = None) -> None:
+        self.parquet_url = parquet_url or os.environ.get("OFF_PARQUET_PATH") or OFF_PARQUET_URL
 
     def discover(self, data_dir: Path, limit: int | None = None) -> list[str]:
         return [self.parquet_url]

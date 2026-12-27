@@ -190,8 +190,15 @@ def _load_validate_dedup(
             ref_by_slug[rec.slug] = rec
 
     dedup = deduplicate_products(all_records)
+    products = dedup.products
+    if getattr(args, "ua_only_usda", False):
+        products = [
+            p
+            for p in products
+            if not p.primary_source_code.startswith("usda_") or bool(p.name_uk)
+        ]
     return (
-        dedup.products,
+        products,
         active_sources,
         rejected,
         rejection_reasons,
@@ -333,6 +340,12 @@ def build_parser() -> argparse.ArgumentParser:
         p_b.add_argument("--output", default=str(PACKAGE_ROOT / "out"))
         p_b.add_argument("--version", default=None)
         p_b.add_argument("--no-compress", action="store_true", default=False)
+        p_b.add_argument(
+            "--ua-only-usda",
+            action="store_true",
+            default=False,
+            help="Keep only Ukrainian-mapped USDA basic items (plus all OFF UA and UA recipes) for compact APK bundles",
+        )
 
     p_rep = sub.add_parser("report", help="Generate JSON + Markdown quality report for an existing SQLite catalog")
     p_rep.add_argument("--db", required=True)

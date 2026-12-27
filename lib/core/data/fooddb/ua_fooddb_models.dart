@@ -53,6 +53,8 @@ class UAFoodPortion extends Equatable {
     return MealPortionEntity(
       label: labelUk,
       gramWeight: g,
+      localized: true,
+      englishLabel: labelEn,
     );
   }
 

@@ -44,14 +44,23 @@ jobs:
 
       - name: Fetch open-license datasets (USDA CC0 + Open Food Facts Parquet ODbL)
         run: |
+          df -h
           EXTRA=""
           if [ -n "${{ inputs.off_limit }}" ]; then
             EXTRA="--limit ${{ inputs.off_limit }}"
           fi
           python -m fooddb fetch --profile public --source usda_foundation --source usda_sr_legacy --data-dir build/raw
-          python -m fooddb fetch --profile public --source openfoodfacts --data-dir build/raw $EXTRA
+          PARQUET_FILE="${RUNNER_TEMP}/food.parquet"
+          echo "Downloading Open Food Facts food.parquet once to ${PARQUET_FILE}..."
+          curl -fSL --retry 3 --retry-delay 5 \
+            -o "${PARQUET_FILE}" \
+            "https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet"
+          ls -lh "${PARQUET_FILE}"
+          OFF_PARQUET_PATH="${PARQUET_FILE}" python -m fooddb fetch --profile public --source openfoodfacts --data-dir build/raw $EXTRA
+          rm -f "${PARQUET_FILE}"
+          ls -lh build/raw/off/
 
-      - name: Build full public UAFoodDB catalog (OFF Ukraine + USDA + 32 UA dishes)
+      - name: Build full & compact public UAFoodDB catalogs (OFF Ukraine + USDA + 33 UA dishes)
         run: |
           VER="${{ inputs.catalog_version }}"
           VER_FLAG=""
@@ -71,7 +80,25 @@ jobs:
           python -m fooddb benchmark \
             --db build/uafooddb-full/uafooddb.sqlite \
             --output build/uafooddb-full/benchmark_report.json
+          echo "=== FULL CATALOG QUALITY REPORT ==="
           cat build/uafooddb-full/quality_report.md
+
+          python -m fooddb build \
+            --profile public \
+            --data-dir build/raw \
+            --source usda_sr_legacy \
+            --source usda_foundation \
+            --source openfoodfacts \
+            --source ua_recipes \
+            --ua-only-usda \
+            --output build/uafooddb-bundled \
+            $VER_FLAG
+          python -m fooddb verify --db build/uafooddb-bundled/uafooddb.sqlite --profile public
+          python -m fooddb benchmark \
+            --db build/uafooddb-bundled/uafooddb.sqlite \
+            --output build/uafooddb-bundled/benchmark_report.json
+          echo "=== BUNDLED CATALOG QUALITY REPORT ==="
+          cat build/uafooddb-bundled/quality_report.md
 
       - name: Upload UAFoodDB catalog artifacts
         uses: actions/upload-artifact@v7
@@ -83,4 +110,9 @@ jobs:
             build/uafooddb-full/quality_report.json
             build/uafooddb-full/quality_report.md
             build/uafooddb-full/benchmark_report.json
+            build/uafooddb-bundled/uafooddb.sqlite.gz
+            build/uafooddb-bundled/catalog_manifest.json
+            build/uafooddb-bundled/quality_report.json
+            build/uafooddb-bundled/quality_report.md
+            build/uafooddb-bundled/benchmark_report.json
           retention-days: 30
