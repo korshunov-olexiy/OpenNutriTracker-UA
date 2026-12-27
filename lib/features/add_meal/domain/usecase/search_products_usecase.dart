@@ -3,6 +3,8 @@ import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dart';
 import 'package:opennutritracker/core/domain/entity/recipe_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_intake_usecase.dart';
@@ -41,6 +43,8 @@ class SearchProductsUseCase {
   final RemoteSearchCacheDataSource _cachedOffMealDataSource;
   final RecipeDataSource _recipeDataSource;
   final GetConfigUsecase _getConfigUsecase;
+  final UAFoodDbDataSource? _uaFoodDb;
+  final UAOfflineModeController? _offlineMode;
 
   SearchProductsUseCase(
     this._productsRepository,
@@ -48,8 +52,30 @@ class SearchProductsUseCase {
     this._customMealDataSource,
     this._cachedOffMealDataSource,
     this._recipeDataSource,
-    this._getConfigUsecase,
-  );
+    this._getConfigUsecase, {
+    UAFoodDbDataSource? uaFoodDb,
+    UAOfflineModeController? offlineMode,
+  })  : _uaFoodDb = uaFoodDb,
+        _offlineMode = offlineMode;
+
+  bool get _isOfflineOnly => _offlineMode?.isOfflineOnly ?? false;
+
+  List<MealEntity> _searchLocalUaFoodDb(
+    String searchString, {
+    String? productKind,
+  }) {
+    final db = _uaFoodDb;
+    if (db == null || !db.isOpen) return const [];
+    try {
+      return db
+          .searchByText(searchString, limit: 30, productKind: productKind)
+          .map((p) => p.toMealEntity())
+          .toList(growable: false);
+    } catch (error, stack) {
+      _log.warning('UAFoodDB local search failed', error, stack);
+      return const [];
+    }
+  }
 
   /// [skipRemote] limits the search to local matches (custom meals, recipes,
   /// recent intake, cached results) and does not touch the network — used for
@@ -58,22 +84,28 @@ class SearchProductsUseCase {
     String searchString, {
     bool skipRemote = false,
   }) async {
-    if (skipRemote) {
-      return _buildResult(searchString, const [],
-          remoteSkipped: true, cacheSource: MealSourceEntity.off);
+    final uaLocal = _searchLocalUaFoodDb(searchString);
+    if (skipRemote || _isOfflineOnly) {
+      return _buildResult(
+        searchString,
+        const [],
+        uaCatalogResults: uaLocal,
+        remoteSkipped: true,
+        cacheSource: MealSourceEntity.off,
+      );
     }
     final remote = await _safeRemoteCall(
       'OFF',
       () => _productsRepository.getOFFProductsByString(searchString),
     );
-    // Cache the result page. Untouched entries age out after 90 days
-    // (RemoteSearchCacheDataSource.pruneStale), so this can't grow
-    // unbounded. Items the user actually selects (logs an intake of)
-    // get their timestamp refreshed and stay until 90 days after the
-    // last selection.
     await _cacheRemoteResults(remote.meals);
-    return _buildResult(searchString, remote.meals,
-        remoteFailed: remote.failed, cacheSource: MealSourceEntity.off);
+    return _buildResult(
+      searchString,
+      remote.meals,
+      uaCatalogResults: uaLocal,
+      remoteFailed: remote.failed && uaLocal.isEmpty,
+      cacheSource: MealSourceEntity.off,
+    );
   }
 
   /// Searches the reference-food corpus. "FDC" here names the *data* (USDA
@@ -93,9 +125,15 @@ class SearchProductsUseCase {
     bool skipRemote = false,
     bool forResolution = false,
   }) async {
-    if (skipRemote) {
-      return _buildResult(searchString, const [],
-          remoteSkipped: true, cacheSource: MealSourceEntity.fdc);
+    final uaLocal = _searchLocalUaFoodDb(searchString);
+    if (skipRemote || _isOfflineOnly) {
+      return _buildResult(
+        searchString,
+        const [],
+        uaCatalogResults: uaLocal,
+        remoteSkipped: true,
+        cacheSource: MealSourceEntity.fdc,
+      );
     }
     final remote = await _safeRemoteCall(
       'FDC',
@@ -105,8 +143,13 @@ class SearchProductsUseCase {
       ),
     );
     await _cacheRemoteResults(remote.meals);
-    return _buildResult(searchString, remote.meals,
-        remoteFailed: remote.failed, cacheSource: MealSourceEntity.fdc);
+    return _buildResult(
+      searchString,
+      remote.meals,
+      uaCatalogResults: uaLocal,
+      remoteFailed: remote.failed && uaLocal.isEmpty,
+      cacheSource: MealSourceEntity.fdc,
+    );
   }
 
   /// The full Open Food Facts record behind a thin text-search hit, or null
@@ -151,14 +194,16 @@ class SearchProductsUseCase {
   Future<SearchProductsResult> _buildResult(
     String searchString,
     List<MealEntity> remoteResults, {
+    List<MealEntity> uaCatalogResults = const [],
     bool remoteSkipped = false,
     bool remoteFailed = false,
     required MealSourceEntity cacheSource,
   }) async {
-    // When the remote source was deliberately skipped (short query), don't
-    // claim it returned nothing — that would show a misleading "no results"
-    // hint while the user is still typing.
-    final remoteSourceEmpty = !remoteSkipped && remoteResults.isEmpty;
+    // When the remote source was deliberately skipped (short query or offline
+    // mode) or UAFoodDB already returned local matches, don't show a false
+    // "no results" remote warning.
+    final remoteSourceEmpty =
+        !remoteSkipped && remoteResults.isEmpty && uaCatalogResults.isEmpty;
 
     final normalizedSearchString = searchString.trim().toLowerCase();
     if (normalizedSearchString.isEmpty) {
@@ -275,6 +320,7 @@ class SearchProductsUseCase {
         ...fromCustomMealBox,
         ...fromRecipes,
         ...fromIntakeHistory,
+        ...uaCatalogResults,
         ...fromCache.where(logged),
         ...fromRemote.where(logged),
         ...fromRemote,

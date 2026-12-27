@@ -16,6 +16,8 @@ import 'package:opennutritracker/core/data/data_source/user_activity_data_source
 import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/water_intake_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/weight_log_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/custom_activity_template_repository.dart';
 import 'package:opennutritracker/core/data/repository/favourite_meal_repository.dart';
@@ -462,6 +464,8 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      uaFoodDb: locator<UAFoodDbDataSource>(),
+      offlineMode: locator<UAOfflineModeController>(),
     ),
   );
   // Per-navigation, matching how the AddMeal / Products / Food blocs that
@@ -476,6 +480,8 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator<ToggleFavouriteMealUsecase>(),
+      uaFoodDb: locator<UAFoodDbDataSource>(),
+      offlineMode: locator<UAOfflineModeController>(),
     ),
   );
   locator.registerLazySingleton<GetIntakeUsecase>(
@@ -734,6 +740,15 @@ Future<void> initLocator() async {
   // service that reports itself unavailable instead of failing startup.
   final healthService = await createHealthService();
   locator.registerLazySingleton<HealthService>(() => healthService);
+
+  // Local Ukrainian SQLite + FTS5 food catalog (UAFoodDB) & offline-only mode
+  final uaOfflineMode = UAOfflineModeController();
+  await uaOfflineMode.load();
+  locator.registerLazySingleton<UAOfflineModeController>(() => uaOfflineMode);
+
+  final uaFoodDb = UAFoodDbDataSource();
+  await uaFoodDb.initFromBundledAsset();
+  locator.registerLazySingleton<UAFoodDbDataSource>(() => uaFoodDb);
 
   await ensureConfigInitialized(locator());
   // Before any screen reads the intake log: brings Open Food Facts rows a

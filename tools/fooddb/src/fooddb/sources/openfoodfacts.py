@@ -213,9 +213,9 @@ def extract_ukraine_from_parquet(
     if "countries_tags" in available_cols:
         where_clauses.append("list_contains(countries_tags, 'en:ukraine')")
     if "product_name" in available_cols and "STRUCT" in str(available_cols["product_name"]).upper():
-        where_clauses.append("list_has_any(list_transform(product_name, x -> x.lang), ['uk'])")
+        where_clauses.append("list_has_any(list_transform(product_name, lambda x: x.lang), ['uk'])")
     if "ingredients_text" in available_cols and "STRUCT" in str(available_cols["ingredients_text"]).upper():
-        where_clauses.append("list_has_any(list_transform(ingredients_text, x -> x.lang), ['uk'])")
+        where_clauses.append("list_has_any(list_transform(ingredients_text, lambda x: x.lang), ['uk'])")
     if not where_clauses:
         where_clauses.append("starts_with(code, '482')")
 

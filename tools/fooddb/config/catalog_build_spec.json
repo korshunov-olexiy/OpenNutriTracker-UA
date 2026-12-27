@@ -1,6 +1,6 @@
 {
   "catalog_version": "2026.12.27",
-  "build_revision": 2,
+  "build_revision": 3,
   "profile": "public",
   "sources": ["usda_sr_legacy", "usda_foundation", "openfoodfacts", "ua_recipes"],
   "notes": "Initial full public UAFoodDB build combining USDA FoodData Central CC0 + Open Food Facts Ukraine ODbL-1.0 + 32 deterministic Ukrainian dishes."

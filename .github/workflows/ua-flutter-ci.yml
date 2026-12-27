@@ -52,17 +52,21 @@ jobs:
 
       - name: Verify bundled UAFoodDB SQLite if present
         run: |
-          if [ -f "assets/fooddb/uafooddb.sqlite" ]; then
+          if [ -f "assets/fooddb/uafooddb.sqlite.gz" ]; then
             python3 -c '
-          import sqlite3
-          conn = sqlite3.connect("file:assets/fooddb/uafooddb.sqlite?mode=ro", uri=True)
-          res = conn.execute("PRAGMA integrity_check").fetchone()[0]
-          print("SQLite integrity_check:", res)
-          assert res == "ok", f"Integrity check failed: {res}"
-          count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-          print("Bundled products count:", count)
-          assert count > 0, "Bundled catalog has zero products"
+          import gzip, sqlite3, tempfile
+          raw = gzip.open("assets/fooddb/uafooddb.sqlite.gz", "rb").read()
+          with tempfile.NamedTemporaryFile(suffix=".sqlite") as tf:
+            tf.write(raw)
+            tf.flush()
+            conn = sqlite3.connect(f"file:{tf.name}?mode=ro", uri=True)
+            res = conn.execute("PRAGMA integrity_check").fetchone()[0]
+            print("Bundled SQLite.gz integrity_check:", res)
+            assert res == "ok", f"Integrity check failed: {res}"
+            count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+            print("Bundled products count:", count)
+            assert count > 0, "Bundled catalog has zero products"
           '
           else
-            echo "No bundled uafooddb.sqlite yet (baseline stage)."
+            echo "No bundled uafooddb.sqlite.gz found."
           fi

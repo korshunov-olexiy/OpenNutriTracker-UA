@@ -120,19 +120,77 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isExpandedLayout = screenWidth >= 600;
+
+    final bodyStack = Column(
+      children: [
+        if (_isDemoData) const DemoModeBanner(),
+        Expanded(
+          child: IndexedStack(
+            index: _selectedPageIndex,
+            children: _bodyPages,
+          ),
+        ),
+      ],
+    );
+
+    if (isExpandedLayout) {
+      // Adaptive unfolded Pixel Fold / tablet layout: preserves tab state via
+      // the same IndexedStack while avoiding stretched BottomAppBar overflow.
+      return Scaffold(
+        appBar: _appbarPages[_selectedPageIndex],
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: _selectedPageIndex,
+              onDestinationSelected: _setPage,
+              labelType: NavigationRailLabelType.all,
+              backgroundColor: palette.surface,
+              leading: Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 12),
+                child: Semantics(
+                  identifier: 'fab-add-item',
+                  child: FloatingActionButton(
+                    onPressed: () => _onFabPressed(context),
+                    tooltip: S.of(context).addLabel,
+                    child: const Icon(Icons.add, size: 28),
+                  ),
+                ),
+              ),
+              destinations: [
+                NavigationRailDestination(
+                  icon: const Icon(Icons.home_outlined),
+                  selectedIcon: const Icon(Icons.home_rounded),
+                  label: Text(S.of(context).homeLabel),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.book_outlined),
+                  selectedIcon: const Icon(Icons.book_rounded),
+                  label: Text(S.of(context).diaryLabel),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.insights_outlined),
+                  selectedIcon: const Icon(Icons.insights_rounded),
+                  label: Text(S.of(context).trendsLabel),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.account_circle_outlined),
+                  selectedIcon: const Icon(Icons.account_circle_rounded),
+                  label: Text(S.of(context).youLabel),
+                ),
+              ],
+            ),
+            const VerticalDivider(thickness: 1, width: 1),
+            Expanded(child: bodyStack),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: _appbarPages[_selectedPageIndex],
-      body: Column(
-        children: [
-          if (_isDemoData) const DemoModeBanner(),
-          Expanded(
-            child: IndexedStack(
-              index: _selectedPageIndex,
-              children: _bodyPages,
-            ),
-          ),
-        ],
-      ),
+      body: bodyStack,
       floatingActionButton: Semantics(
         identifier: 'fab-add-item',
         child: FloatingActionButton(

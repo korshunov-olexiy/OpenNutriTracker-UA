@@ -2,9 +2,12 @@ import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dart';
 import 'package:opennutritracker/core/domain/usecase/toggle_favourite_meal_usecase.dart';
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/scanner/data/product_not_found_exception.dart';
 
 /// Looks up the meal corresponding to a scanned barcode. Resolution order:
 ///
@@ -33,17 +36,23 @@ class SearchProductByBarcodeUseCase {
   final CustomMealDataSource _customMealDataSource;
   final RemoteSearchCacheDataSource _cachedOffMealDataSource;
   final ToggleFavouriteMealUsecase _favourites;
+  final UAFoodDbDataSource? _uaFoodDb;
+  final UAOfflineModeController? _offlineMode;
 
   SearchProductByBarcodeUseCase(
     this._productsRepository,
     this._customMealDataSource,
     this._cachedOffMealDataSource,
-    this._favourites,
-  );
+    this._favourites, {
+    UAFoodDbDataSource? uaFoodDb,
+    UAOfflineModeController? offlineMode,
+  })  : _uaFoodDb = uaFoodDb,
+        _offlineMode = offlineMode;
 
   static final _log = Logger('SearchProductByBarcodeUseCase');
 
   Future<MealEntity> searchProductByBarcode(String barcode) async {
+    // 1. User's own custom confirmed products
     final customMatch = _customMealDataSource
         .getAllCustomMeals()
         .where((dbo) => dbo.code != null && dbo.code == barcode)
@@ -52,9 +61,28 @@ class SearchProductByBarcodeUseCase {
       return MealEntity.fromMealDBO(customMatch);
     }
 
+    // 2. Local UAFoodDB SQLite catalog (works 100% offline / airplane mode)
+    final db = _uaFoodDb;
+    if (db != null && db.isOpen) {
+      try {
+        final uaProduct = db.findByBarcode(barcode);
+        if (uaProduct != null) {
+          return uaProduct.toMealEntity();
+        }
+      } catch (error, stackTrace) {
+        _log.warning('UAFoodDB barcode lookup failed for $barcode', error, stackTrace);
+      }
+    }
+
+    // 3. Local cached detailed OFF entries
     final cachedMatch = _cachedOffMealDataSource.getDetailedByBarcode(barcode);
     if (cachedMatch != null) {
       return MealEntity.fromMealDBO(cachedMatch);
+    }
+
+    // 4. Optional external Open Food Facts (blocked when offline-only mode is enabled)
+    if (_offlineMode?.isOfflineOnly ?? false) {
+      throw ProductNotFoundException();
     }
 
     final remote = await _productsRepository.getOFFProductByBarcode(barcode);
