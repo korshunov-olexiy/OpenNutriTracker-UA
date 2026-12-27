@@ -1,0 +1,68 @@
+name: UA Flutter CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'dev/**'
+  pull_request:
+    branches:
+      - main
+      - 'dev/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  flutter-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter + cache packages
+        uses: ./.github/actions/setup-flutter-cache
+
+      - name: Generate stub .env for CI
+        uses: ./.github/actions/write-env-file
+        with:
+          sentry_dns: https://stub@sentry.io/0
+          supabase_project_url: https://stub.supabase.co
+          supabase_project_anon_key: ci-stub
+
+      - name: Install Flutter packages
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Generate code (env.g.dart, Hive adapters, JSON serializers)
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Run Flutter unit and widget tests
+        run: flutter test
+
+      - name: Verify bundled UAFoodDB SQLite if present
+        run: |
+          if [ -f "assets/fooddb/uafooddb.sqlite" ]; then
+            python3 -c '
+          import sqlite3
+          conn = sqlite3.connect("file:assets/fooddb/uafooddb.sqlite?mode=ro", uri=True)
+          res = conn.execute("PRAGMA integrity_check").fetchone()[0]
+          print("SQLite integrity_check:", res)
+          assert res == "ok", f"Integrity check failed: {res}"
+          count = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+          print("Bundled products count:", count)
+          assert count > 0, "Bundled catalog has zero products"
+          '
+          else
+            echo "No bundled uafooddb.sqlite yet (baseline stage)."
+          fi

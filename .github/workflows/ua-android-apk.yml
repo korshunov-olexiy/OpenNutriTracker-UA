@@ -1,0 +1,188 @@
+name: UA Android APK Build
+
+on:
+  push:
+    branches:
+      - main
+      - 'dev/**'
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: 'Build type (debug or release)'
+        required: false
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+      target_abi:
+        description: 'Target ABI (arm64 or universal)'
+        required: false
+        default: 'arm64'
+        type: choice
+        options:
+          - arm64
+          - universal
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Java (Zulu)
+        id: setup_java_zulu
+        uses: actions/setup-java@v6.1.0
+        continue-on-error: true
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Java (Temurin fallback)
+        if: steps.setup_java_zulu.outcome == 'failure'
+        uses: actions/setup-java@v6.1.0
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter + cache packages
+        uses: ./.github/actions/setup-flutter-cache
+
+      - name: Cache Gradle
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/**/*.gradle*', 'android/**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+
+      - name: Generate stub .env for CI
+        uses: ./.github/actions/write-env-file
+        with:
+          sentry_dns: https://stub@sentry.io/0
+          supabase_project_url: https://stub.supabase.co
+          supabase_project_anon_key: ci-stub
+
+      - name: Install Flutter packages
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Verify bundled UAFoodDB SQLite if present
+        run: |
+          if [ -f "assets/fooddb/uafooddb.sqlite" ]; then
+            python3 -c '
+          import sqlite3
+          conn = sqlite3.connect("file:assets/fooddb/uafooddb.sqlite?mode=ro", uri=True)
+          res = conn.execute("PRAGMA integrity_check").fetchone()[0]
+          assert res == "ok", f"Integrity check failed: {res}"
+          print("SQLite integrity_check: ok")
+          '
+          else
+            echo "No bundled uafooddb.sqlite yet (baseline stage)."
+          fi
+
+      - name: Check signing configuration
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          REQ_TYPE="${{ inputs.build_type || 'debug' }}"
+          if [ "$REQ_TYPE" = "release" ]; then
+            if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASS" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASS" ]; then
+              echo "$KEYSTORE_B64" | base64 -d > android/app/release-keystore.jks
+              printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=release-keystore.jks\n' \
+                "$KEYSTORE_PASS" "$KEY_PASS" "$KEY_ALIAS" > android/key.properties
+              echo "mode=release" >> "$GITHUB_OUTPUT"
+            else
+              echo "::error::Release build requested, but Android signing secrets are not configured. Refusing to disguise a debug APK as release."
+              exit 1
+            fi
+          else
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android APK
+        id: build_apk
+        run: |
+          MODE="${{ steps.signing.outputs.mode }}"
+          ABI="${{ inputs.target_abi || 'arm64' }}"
+          EXTRA_ARGS=""
+          if [ "$ABI" = "arm64" ]; then
+            EXTRA_ARGS="--target-platform android-arm64"
+          fi
+          if [ "$MODE" = "release" ]; then
+            flutter build apk --release --flavor full $EXTRA_ARGS
+          else
+            flutter build apk --debug --flavor full $EXTRA_ARGS
+          fi
+          APK_SRC=""
+          for candidate in \
+            "build/app/outputs/flutter-apk/app-${MODE}.apk" \
+            "build/app/outputs/flutter-apk/app-full-${MODE}.apk" \
+            "build/app/outputs/apk/full/${MODE}/app-${MODE}.apk" \
+            "build/app/outputs/apk/full/${MODE}/app-full-${MODE}.apk"; do
+            if [ -f "$candidate" ]; then
+              APK_SRC="$candidate"
+              break
+            fi
+          done
+          if [ -z "$APK_SRC" ]; then
+            echo "::error::Built APK not found!"
+            find build/app/outputs -maxdepth 4 -type f || true
+            exit 1
+          fi
+          mkdir -p build/ua-artifacts
+          SHORT_SHA="${GITHUB_SHA:0:8}"
+          APK_NAME="OpenNutriTracker-UA-${ABI}-${MODE}-${SHORT_SHA}.apk"
+          cp "$APK_SRC" "build/ua-artifacts/$APK_NAME"
+          (cd build/ua-artifacts && sha256sum "$APK_NAME" > "${APK_NAME}.sha256")
+          SIZE_BYTES=$(stat -c%s "build/ua-artifacts/$APK_NAME")
+          SHA256=$(awk '{print $1}' "build/ua-artifacts/${APK_NAME}.sha256")
+          MODE="$MODE" ABI="$ABI" APK_NAME="$APK_NAME" SIZE_BYTES="$SIZE_BYTES" SHA256="$SHA256" python3 -c '
+          import json, os, datetime
+          srv = os.environ["GITHUB_SERVER_URL"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rid = os.environ["GITHUB_RUN_ID"]
+          report = {
+            "repository": repo,
+            "ref": os.environ["GITHUB_REF_NAME"],
+            "commit_sha": os.environ["GITHUB_SHA"],
+            "run_id": rid,
+            "run_url": f"{srv}/{repo}/actions/runs/{rid}",
+            "build_mode": os.environ["MODE"],
+            "target_abi": os.environ["ABI"],
+            "apk_file": os.environ["APK_NAME"],
+            "apk_size_bytes": int(os.environ["SIZE_BYTES"]),
+            "sha256": os.environ["SHA256"],
+            "built_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+          }
+          with open("build/ua-artifacts/build-report.json", "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2)
+          print(json.dumps(report, indent=2))
+          '
+          echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK and build report
+        uses: actions/upload-artifact@v7
+        with:
+          name: opennutritracker-ua-apk-${{ steps.signing.outputs.mode }}-${{ github.sha }}
+          path: build/ua-artifacts/
+          retention-days: 30
