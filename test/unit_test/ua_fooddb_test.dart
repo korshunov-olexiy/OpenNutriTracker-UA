@@ -132,6 +132,48 @@ void main() {
       expect(weighted.weightGrams, 450.0);
       // Different store rule does not match
       expect(dataSource.decodeWeightedBarcode('2212345004508', storeCode: 'atb'), isNull);
+
+      final stats = dataSource.getCatalogStats();
+      expect(stats.isOpen, isTrue);
+      expect(stats.totalProducts, 1);
+      expect(stats.verifiedBarcodesCount, 1);
+      expect(dataSource.checkIntegrity(), isTrue);
+      expect(dataSource.findByCodeOrSlug('uadb:milk-yahotynske-2-6')?.id, 1);
+      expect(dataSource.findByCodeOrSlug('4820024700016')?.id, 1);
+    });
+  });
+
+  group('Bundled real UAFoodDB asset smoke test', () {
+    test('decompresses and queries real bundled Ukrainian catalog offline', () {
+      final gzFile = File('assets/fooddb/uafooddb.sqlite.gz');
+      expect(gzFile.existsSync(), isTrue);
+
+      final tmpDir = Directory.systemTemp.createTempSync('uafooddb_real_');
+      final dbPath = p.join(tmpDir.path, 'uafooddb.sqlite');
+      try {
+        final rawBytes = gzip.decode(gzFile.readAsBytesSync());
+        File(dbPath).writeAsBytesSync(rawBytes, flush: true);
+
+        final ds = UAFoodDbDataSource()..openAtPath(dbPath);
+        try {
+          expect(ds.checkIntegrity(), isTrue);
+          final stats = ds.getCatalogStats();
+          expect(stats.totalProducts, greaterThanOrEqualTo(7000));
+          expect(stats.verifiedBarcodesCount, greaterThanOrEqualTo(6800));
+          expect(stats.recipeCount, greaterThanOrEqualTo(30));
+
+          final yahotyn = ds.searchByText('молоко яготин');
+          expect(yahotyn, isNotEmpty);
+          final oleina = ds.searchByText('олія олейна');
+          expect(oleina, isNotEmpty);
+          final borshch = ds.searchByText('борщ');
+          expect(borshch, isNotEmpty);
+        } finally {
+          ds.close();
+        }
+      } finally {
+        tmpDir.deleteSync(recursive: true);
+      }
     });
   });
 

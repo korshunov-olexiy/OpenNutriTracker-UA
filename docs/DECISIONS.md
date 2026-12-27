@@ -28,3 +28,11 @@
 ## ADR-006: Ed25519 Signed Catalog Updates
 - **Decision**: Require both SHA-256 integrity hash AND Ed25519 cryptographic signature verified against an embedded public key for remote catalog updates. Private signing keys are never stored in Git.
 - **Rationale**: SHA-256 alone protects against transport corruption, not supply-chain tampering.
+
+## ADR-007: Offline Ukrainian Label OCR (Stage 4 Honest Assessment)
+- **Decision**: Do not ship a fake or cloud-dependent OCR stub claiming offline Ukrainian OCR. Preserve full manual custom-product creation (`EditMealScreen`) and upstream optional BYOK photo interpretation (disabled by default in Offline-Only mode), and document local Tesseract (`ukr.traineddata`, ~14 MiB + native ARM64 `libtesseract.so` / `libleptonica.so` FFI build) as a dedicated future native module.
+- **Rationale**: Google ML Kit Latin text recognition does not reliably recognize Cyrillic/Ukrainian nutrition tables (`Б/Ж/В`, `кДж/ккал`, `сіль`, `насичені жири`), and unverified third-party Flutter Tesseract plugins carry outdated Android NDK / 16 KB page-size alignment risks on Android 17 ARM64.
+
+## ADR-008: Password-Protected Encrypted Local Backups (`.ontua.enc`)
+- **Decision**: Wrap the canonical OpenNutriTracker JSON+photos zip backup in an optional authenticated AES-256-GCM container derived via PBKDF2-HMAC-SHA256 (210,000 iterations, random 16-byte salt, random 12-byte nonce, AAD-bound binary header `ONTUA1`).
+- **Rationale**: Protects sensitive personal diary, weight log, and meal photos when exported via Android SAF / cloud storage while retaining 100% backward compatibility with plain upstream `.zip` backups.

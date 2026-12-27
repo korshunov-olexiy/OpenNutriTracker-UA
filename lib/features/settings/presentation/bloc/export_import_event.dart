@@ -10,10 +10,16 @@ class ExportDataEvent extends ExportImportEvent {
   /// restore format the app re-imports from.
   final ExportFormat format;
 
-  const ExportDataEvent({this.format = ExportFormat.json});
+  /// Optional password for AES-256-GCM encrypted backup containers (JSON only).
+  final String? encryptionPassword;
+
+  const ExportDataEvent({
+    this.format = ExportFormat.json,
+    this.encryptionPassword,
+  });
 
   @override
-  List<Object?> get props => [format];
+  List<Object?> get props => [format, encryptionPassword];
 }
 
 class ImportDataEvent extends ExportImportEvent {
@@ -23,10 +29,16 @@ class ImportDataEvent extends ExportImportEvent {
   /// include recipes — see [ExportDataUsecase] for the asymmetry).
   final ExportFormat format;
 
-  const ImportDataEvent({this.format = ExportFormat.json});
+  /// Optional password when restoring an AES-256-GCM encrypted `.ontua.enc` backup.
+  final String? encryptionPassword;
+
+  const ImportDataEvent({
+    this.format = ExportFormat.json,
+    this.encryptionPassword,
+  });
 
   @override
-  List<Object?> get props => [format];
+  List<Object?> get props => [format, encryptionPassword];
 }
 
 /// User picked a CSV file to import as custom meals.

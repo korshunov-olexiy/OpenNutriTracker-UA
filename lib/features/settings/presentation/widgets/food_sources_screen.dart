@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dart';
 import 'package:opennutritracker/core/domain/entity/config_entity.dart';
+import 'package:opennutritracker/features/settings/presentation/widgets/ua_fooddb_settings_screen.dart';
 import 'package:opennutritracker/core/domain/usecase/add_config_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
@@ -79,6 +82,30 @@ class _FoodSourcesScreenState extends State<FoodSourcesScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
+                if (locator.isRegistered<UAFoodDbDataSource>())
+                  Builder(
+                    builder: (context) {
+                      final stats = locator<UAFoodDbDataSource>().getCatalogStats();
+                      final offlineOnly = locator.isRegistered<UAOfflineModeController>() &&
+                          locator<UAOfflineModeController>().isOfflineOnly;
+                      return ListTile(
+                        leading: const Icon(Icons.storage_rounded),
+                        title: const Text('UAFoodDB (локальна офлайн-база України)'),
+                        subtitle: Text(
+                          stats.isOpen
+                              ? '${stats.totalProducts} продуктів • ${stats.verifiedBarcodesCount} штрихкодів'
+                                  '${offlineOnly ? ' • Тільки офлайн' : ''}'
+                              : 'Локальний каталог не ініціалізовано',
+                        ),
+                        trailing: const Icon(Icons.chevron_right_rounded),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const UAFoodDbSettingsScreen(),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 SwitchListTile(
                   secondary: _infoButton(OFFConst.offWebsiteUrl),
                   title: const Text(OFFConst.offSourceName),

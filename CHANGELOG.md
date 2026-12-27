@@ -6,7 +6,15 @@ Upstream OpenNutriTracker history is preserved in Git (`upstream/main` up to `v2
 ## [Unreleased]
 
 ### Added
-- Baseline OpenNutriTracker UA fork based on upstream `v2.7.0` (`5048a9b57f4ab08b17699af556c280f7f058e07c`).
-- Modular GitHub Actions workflows for Flutter CI (`ua-flutter-ci.yml`) and Android ARM64/universal APK builds (`ua-android-apk.yml`).
-- Project architecture, roadmap, feature audit matrix, live data source audit, licensing policy, UAFoodDB schema spec, privacy, security, build, testing, and ADR documentation in `docs/`.
-- Termux workflow helper scripts in `scripts/` (`doctor-termux.sh`, `build-github.sh`, `download-apk.sh`, `update-catalog.sh`, `check-status.sh`).
+- **Baseline & CI**: Forked upstream `v2.7.0` (`5048a9b5`), added GitHub Actions workflows (`ua-flutter-ci.yml`, `ua-android-apk.yml`, `ua-fooddb-ci.yml`, `ua-catalog-build.yml`, `ua-security.yml`), comprehensive architecture/licensing/schema docs in `docs/`, and Termux helper scripts in `scripts/`.
+- **UAFoodDB Python ETL (`tools/fooddb/`)**: Normalized 28-table/view SQLite 3 + FTS5 schema (`unicode61 remove_diacritics 0`), Ukrainian text/apostrophe/decimal/synonym normalization, GTIN checksum & store weighted-barcode validation, USDA FoodData Central (CC0-1.0), Open Food Facts Ukraine Parquet extractor (ODbL-1.0), German BLS 4.0 adapter, local-only Ukrainian supermarket parsers (`silpo`, `atb`, `varus`, `fora`, `auchan`, strictly blocked from `public` builds), 33 deterministic Ukrainian dishes calculated from USDA CC0 ingredients, deduplication & source conflict tracking, JSON/Markdown quality reports, and latency/Top-5 benchmark suite.
+- **Bundled Offline UAFoodDB Catalog (`assets/fooddb/uafooddb.sqlite.gz`)**: 5.78 MiB compressed SQLite + FTS5 database containing **7,041 products**, **6,888 unique verified GTIN barcodes**, **4,823 Ukrainian-named products**, **99 UA-mapped USDA basics**, and **33 Ukrainian dishes** (measured Top-5 hit rate 100% on 28 Ukrainian control queries, barcode p95 = 0.007 ms, text search p95 = 1.12 ms).
+- **Flutter UAFoodDB Integration & UI**:
+  - `UAFoodDbDataSource`, `UATextNormalizer`, `UAOfflineModeController`, and `UACatalogUpdater` (Ed25519 + SHA-256 + gzip bomb cap + `PRAGMA integrity_check` + atomic swap/rollback).
+  - Offline-first search & barcode resolution wired into `SearchProductsUseCase` and `SearchProductByBarcodeUseCase`.
+  - `UAFoodDbSettingsScreen` (Offline-Only switch, live SQLite counts, integrity check, license attribution, built-in Ukrainian dishes explorer) linked from Settings & Food Sources.
+  - `UAFoodDbDetailCard` on `MealDetailScreen` (trust status badge, source + date, explicit unknown-allergen warning, EFSA/WHO E-additives, ingredients, recipe breakdown) and offline side-by-side `UAProductCompareSheet`.
+- **Deterministic Nutrition Calculator (`NutritionCalculator`)**: EU 1169/2011 energy rules (including fiber/polyols/alcohol), density `ml <-> g`, `kcal <-> kJ`, `salt <-> sodium`, cookware tare & cooked yield, preserving `NULL != 0`.
+- **Encrypted Full Backups (`EncryptedBackupCodec`)**: Optional AES-256-GCM + PBKDF2-HMAC-SHA256 (210,000 iterations) `.ontua.enc` backup export/import integrated into `ExportImportDialog` while retaining full compatibility with plain `.zip` backups.
+- **Analytics & Pixel Fold UX**: Adaptive Material 3 `NavigationRail` on unfolded screens (`width >= 600dp`), 14-day Trends range option, and data completeness % + tracked-days-only macro/kcal averages.
+- **Android Packaging & Garmin Venu 3**: Unique `applicationId "ua.opennutritracker.app"` for side-by-side installation and Garmin Venu 3 -> Health Connect anti-double-counting guidance.

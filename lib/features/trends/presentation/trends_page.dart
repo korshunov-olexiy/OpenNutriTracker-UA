@@ -72,6 +72,12 @@ class _TrendsView extends StatelessWidget {
             ),
             const SizedBox(height: Dimens.spacing16),
             _RangeSelector(rangeDays: state.rangeDays),
+            const SizedBox(height: Dimens.spacing12),
+            _DataCompletenessCard(
+              days: state.days,
+              windowDays: state.windowDays,
+              palette: palette,
+            ),
             const SizedBox(height: Dimens.spacing16),
             _CaloriesTrendCard(
                 days: state.days, rangeDays: state.windowDays, palette: palette),
@@ -115,6 +121,7 @@ class _RangeSelector extends StatelessWidget {
           showSelectedIcon: false,
           segments: [
             const ButtonSegment(value: 7, label: Text('7d')),
+            const ButtonSegment(value: 14, label: Text('14d')),
             const ButtonSegment(value: 30, label: Text('30d')),
             const ButtonSegment(value: 90, label: Text('90d')),
             // 0 is the "All" sentinel; the bloc resolves it to the full span.
@@ -125,6 +132,72 @@ class _RangeSelector extends StatelessWidget {
               .read<TrendsBloc>()
               .add(LoadTrendsEvent(rangeDays: s.first)),
         ),
+      ),
+    );
+  }
+}
+
+class _DataCompletenessCard extends StatelessWidget {
+  final List<TrackedDayEntity> days;
+  final int windowDays;
+  final AppPalette palette;
+
+  const _DataCompletenessCard({
+    required this.days,
+    required this.windowDays,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final stats = dataCompletenessStats(
+      days
+          .map(
+            (d) => (
+              kcal: d.caloriesTracked,
+              proteinG: d.proteinTracked,
+              fatG: d.fatTracked,
+              carbsG: d.carbsTracked,
+              hasConsumed: d.hasConsumed,
+            ),
+          )
+          .toList(growable: false),
+      windowDays,
+    );
+    final text = Theme.of(context).textTheme;
+    return AppCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: Dimens.spacing16,
+        vertical: Dimens.spacing12,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Повнота даних: ${stats.trackedDays} / ${stats.windowDays} дн. (${stats.completenessPct.toStringAsFixed(0)}%)',
+                style: text.labelLarge,
+              ),
+              if (stats.avgKcal != null)
+                Text(
+                  'Сер. ${EnergyDisplay.formatWithUnit(context, stats.avgKcal!)}',
+                  style: text.labelMedium?.copyWith(color: palette.textMuted),
+                ),
+            ],
+          ),
+          if (stats.trackedDays > 0) ...[
+            const SizedBox(height: 4),
+            Text(
+              'Середнє лише по заповнених днях: '
+              'Б ${stats.avgProteinG?.toStringAsFixed(0) ?? "—"} г • '
+              'Ж ${stats.avgFatG?.toStringAsFixed(0) ?? "—"} г • '
+              'В ${stats.avgCarbsG?.toStringAsFixed(0) ?? "—"} г',
+              style: text.bodySmall?.copyWith(color: palette.textMuted),
+            ),
+          ],
+        ],
       ),
     );
   }

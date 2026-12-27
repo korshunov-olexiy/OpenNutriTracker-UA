@@ -17,7 +17,7 @@ class UAFoodDbDataSource {
   static const bundledAssetGzPath = 'assets/fooddb/uafooddb.sqlite.gz';
   static const dbFilename = 'uafooddb.sqlite';
   static const versionMarkerFilename = 'uafooddb.asset_version';
-  static const currentBundledAssetVersion = '2026.12.27';
+  static const currentBundledAssetVersion = '2026.12.27-r4';
 
   static final _log = Logger('UAFoodDbDataSource');
 
@@ -121,6 +121,75 @@ class UAFoodDbDataSource {
     return {
       for (final row in rows) row['key'] as String: row['value'] as String,
     };
+  }
+
+  /// Runs SQLite PRAGMA integrity_check on the open catalog.
+  bool checkIntegrity() {
+    final db = _db;
+    if (db == null) return false;
+    final res = db.select('PRAGMA integrity_check;').first.values.first;
+    return res == 'ok';
+  }
+
+  /// Queries real live counts from the active SQLite catalog (never hardcoded).
+  UAFoodCatalogStats getCatalogStats() {
+    final db = _db;
+    if (db == null) {
+      return const UAFoodCatalogStats(
+        isOpen: false,
+        totalProducts: 0,
+        packagedCount: 0,
+        basicCount: 0,
+        recipeCount: 0,
+        verifiedBarcodesCount: 0,
+        metadata: {},
+      );
+    }
+    int scalarInt(String sql) {
+      final rows = db.select(sql);
+      if (rows.isEmpty) return 0;
+      return (rows.first.values.first as num?)?.toInt() ?? 0;
+    }
+
+    return UAFoodCatalogStats(
+      isOpen: true,
+      totalProducts: scalarInt('SELECT COUNT(*) FROM products'),
+      packagedCount: scalarInt(
+        "SELECT COUNT(*) FROM products WHERE product_kind = 'packaged'",
+      ),
+      basicCount: scalarInt(
+        "SELECT COUNT(*) FROM products WHERE product_kind = 'basic'",
+      ),
+      recipeCount: scalarInt(
+        "SELECT COUNT(*) FROM products WHERE product_kind = 'recipe'",
+      ),
+      verifiedBarcodesCount: scalarInt(
+        'SELECT COUNT(*) FROM product_barcodes WHERE checksum_valid = 1',
+      ),
+      metadata: getCatalogMetadata(),
+    );
+  }
+
+  /// Looks up a UAFoodDB product by its MealEntity code (`uadb:<slug>` or barcode).
+  UAFoodProduct? findByCodeOrSlug(String? code) {
+    final db = _db;
+    if (db == null || code == null || code.trim().isEmpty) return null;
+    final trimmed = code.trim();
+    if (trimmed.startsWith('uadb:')) {
+      final slug = trimmed.substring(5);
+      final rows = db.select(
+        'SELECT * FROM product_summary_v WHERE slug = ? LIMIT 1',
+        [slug],
+      );
+      return rows.isEmpty ? null : _hydrateProduct(db, rows.first);
+    }
+    final byBarcode = findByBarcode(trimmed);
+    if (byBarcode != null) return byBarcode;
+    final bySlug = db.select(
+      'SELECT * FROM product_summary_v WHERE slug = ? LIMIT 1',
+      [trimmed],
+    );
+    return bySlug.isEmpty ? null : _hydrateProduct(db, bySlug.first);
   }
 
   /// Paginated Ukrainian FTS5 + barcode search without loading catalog into RAM.

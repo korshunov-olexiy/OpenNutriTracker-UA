@@ -34,6 +34,7 @@ import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.d
 import 'package:opennutritracker/features/settings/presentation/widgets/export_import_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/import_custom_food_data_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/food_sources_screen.dart';
+import 'package:opennutritracker/features/settings/presentation/widgets/ua_fooddb_settings_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/health_sync_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_visibility_screen.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
@@ -557,6 +558,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
               SettingsGroup(
                 palette: palette,
                 tiles: [
+                  SettingsTile(
+                    identifier: 'settings-uafooddb',
+                    palette: palette,
+                    icon: Icons.storage_rounded,
+                    title: 'UAFoodDB — локальний каталог',
+                    subtitle: 'Офлайн-база продуктів України, штрихкоди та режим «Тільки офлайн»',
+                    showChevron: true,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const UAFoodDbSettingsScreen(),
+                      ),
+                    ),
+                  ),
                   SettingsTile(
                     identifier: 'settings-food-sources',
                     palette: palette,

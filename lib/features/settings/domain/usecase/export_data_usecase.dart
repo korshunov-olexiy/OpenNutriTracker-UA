@@ -19,6 +19,7 @@ import 'package:opennutritracker/core/data/repository/tracked_day_repository.dar
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
+import 'package:opennutritracker/core/utils/encrypted_backup_codec.dart';
 import 'package:opennutritracker/core/utils/export_write_verifier.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
@@ -79,6 +80,7 @@ class ExportDataUsecase {
     String userIntakeCsvFileName = 'user_intake.csv',
     String trackedDayCsvFileName = 'user_tracked_day.csv',
     String goalSettingsJsonFileName = 'goal_settings.json',
+    String? encryptionPassword,
   }) async {
     final archive = await assembleArchive(
       format: format,
@@ -95,29 +97,35 @@ class ExportDataUsecase {
       trackedDayCsvFileName: trackedDayCsvFileName,
     );
 
-    // Save the zip file to the user-specified location
+    // Save the zip file (or AES-256-GCM encrypted backup container) to the
+    // user-specified location.
     final zipBytes = ZipEncoder().encode(archive);
     if (zipBytes.isEmpty) {
-      // We built the archive ourselves a few lines up, so this should be
-      // unreachable — but if it ever happens, fail loudly rather than
-      // handing FilePicker.saveFile an empty payload and calling that
-      // a successful export.
       throw StateError('Export archive was empty, refusing to save it');
     }
 
-    // Anything the save dialog or the read-back check throws is a failure
-    // to get the bytes onto disk, and is reported as such (#1103) — the
-    // verifier's StateError in particular carries the path and the byte
-    // count that make it diagnosable.
+    final useEncryption =
+        encryptionPassword != null && encryptionPassword.isNotEmpty;
+    final payloadBytes = useEncryption
+        ? await EncryptedBackupCodec.encryptBytes(
+            Uint8List.fromList(zipBytes),
+            encryptionPassword,
+          )
+        : Uint8List.fromList(zipBytes);
+    final saveFileName = useEncryption
+        ? 'opennutritracker-ua-backup.ontua.enc'
+        : exportZipFileName;
+    final allowedExt = useEncryption ? ['enc'] : ['zip'];
+
     return ExportImportFailure.guard(
       ExportImportFailureReason.writeFailed,
-      'Could not save $exportZipFileName',
+      'Could not save $saveFileName',
       () async {
         final result = await FilePicker.saveFile(
-          fileName: exportZipFileName,
+          fileName: saveFileName,
           type: FileType.custom,
-          allowedExtensions: ['zip'],
-          bytes: Uint8List.fromList(zipBytes),
+          allowedExtensions: allowedExt,
+          bytes: payloadBytes,
         );
 
         if (result == null) {
@@ -125,7 +133,7 @@ class ExportDataUsecase {
           return false;
         }
 
-        ExportWriteVerifier.verify(result, zipBytes.length);
+        ExportWriteVerifier.verify(result, payloadBytes.length);
         return true;
       },
     );

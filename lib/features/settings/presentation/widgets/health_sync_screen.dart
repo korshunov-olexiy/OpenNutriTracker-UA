@@ -370,6 +370,17 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                     onTap: _openPrivacyPolicy,
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.all(Dimens.spacing16),
+                  child: Text(
+                    'Garmin Venu 3 (через Garmin Connect → Health Connect): '
+                    'тренування дедуплікуються за унікальним UUID Health Connect '
+                    'і не дублюються при повторній синхронізації. Щоб уникнути '
+                    'подвійного врахування активних калорій у денній нормі, '
+                    'використовуйте повзунок компенсації активності вище.',
+                    style: textTheme.bodySmall,
+                  ),
+                ),
               ],
             ),
     );

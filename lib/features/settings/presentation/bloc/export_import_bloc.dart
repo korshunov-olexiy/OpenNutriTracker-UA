@@ -70,6 +70,7 @@ class ExportImportBloc extends Bloc<ExportImportEvent, ExportImportState> {
           format: event.format,
           goalSettingsJsonFileName: goalSettingsJsonFileName,
           favouriteJsonFileName: favouriteJsonFileName,
+          encryptionPassword: event.encryptionPassword,
         );
 
         if (result) {
@@ -97,6 +98,7 @@ class ExportImportBloc extends Bloc<ExportImportEvent, ExportImportState> {
                 customActivityTemplateJsonFileName,
                 goalSettingsJsonFileName: goalSettingsJsonFileName,
                 favouriteJsonFileName: favouriteJsonFileName,
+                encryptionPassword: event.encryptionPassword,
               );
         if (result) {
           await _syncTodayGoals();

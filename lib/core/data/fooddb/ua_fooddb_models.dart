@@ -171,6 +171,44 @@ class UAFoodWeightedBarcodeMatch extends Equatable {
   List<Object?> get props => [storeCode, pluCode, valueType, value];
 }
 
+class UAFoodCatalogStats extends Equatable {
+  final bool isOpen;
+  final int totalProducts;
+  final int packagedCount;
+  final int basicCount;
+  final int recipeCount;
+  final int verifiedBarcodesCount;
+  final Map<String, String> metadata;
+
+  const UAFoodCatalogStats({
+    required this.isOpen,
+    required this.totalProducts,
+    required this.packagedCount,
+    required this.basicCount,
+    required this.recipeCount,
+    required this.verifiedBarcodesCount,
+    required this.metadata,
+  });
+
+  String get catalogVersion => metadata['catalog_version'] ?? '—';
+  String get schemaVersion => metadata['schema_version'] ?? '—';
+  String get profile =>
+      metadata['distribution_scope'] ?? metadata['profile'] ?? 'public';
+  String get builtAt =>
+      metadata['built_at_utc'] ?? metadata['built_at'] ?? '—';
+
+  @override
+  List<Object?> get props => [
+        isOpen,
+        totalProducts,
+        packagedCount,
+        basicCount,
+        recipeCount,
+        verifiedBarcodesCount,
+        catalogVersion,
+      ];
+}
+
 /// Complete product view read from local UAFoodDB SQLite catalog.
 ///
 /// Missing nutrient values stay `null` (never coerced to `0.0`).

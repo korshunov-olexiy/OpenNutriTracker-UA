@@ -35,6 +35,14 @@ class _ExportImportDialogState extends State<ExportImportDialog> {
   final _calendarDayBloc = locator<CalendarDayBloc>();
 
   ExportFormat _exportFormat = ExportFormat.json;
+  bool _encryptWithPassword = false;
+  final _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +77,27 @@ class _ExportImportDialogState extends State<ExportImportDialog> {
                   _exportImportBloc.add(ResetExportImportStateEvent());
                 },
               ),
+              if (_exportFormat == ExportFormat.json) ...[
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Шифрування паролем (AES-256-GCM)'),
+                  value: _encryptWithPassword,
+                  onChanged: (v) =>
+                      setState(() => _encryptWithPassword = v ?? false),
+                ),
+                if (_encryptWithPassword)
+                  TextField(
+                    controller: _passwordController,
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Пароль резервної копії',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+              ],
               if (_exportFormat == ExportFormat.csv) ...[
                 const SizedBox(height: 12),
                 Row(
@@ -146,13 +175,25 @@ class _ExportImportDialogState extends State<ExportImportDialog> {
       actions: <Widget>[
         TextButton(
           onPressed: () => _exportImportBloc.add(
-            ExportDataEvent(format: _exportFormat),
+            ExportDataEvent(
+              format: _exportFormat,
+              encryptionPassword: _exportFormat == ExportFormat.json &&
+                      _encryptWithPassword
+                  ? _passwordController.text
+                  : null,
+            ),
           ),
           child: Text(S.of(context).exportAction),
         ),
         TextButton(
           onPressed: () => _exportImportBloc.add(
-            ImportDataEvent(format: _exportFormat),
+            ImportDataEvent(
+              format: _exportFormat,
+              encryptionPassword: _exportFormat == ExportFormat.json &&
+                      _encryptWithPassword
+                  ? _passwordController.text
+                  : null,
+            ),
           ),
           child: Text(S.of(context).importAction),
         ),

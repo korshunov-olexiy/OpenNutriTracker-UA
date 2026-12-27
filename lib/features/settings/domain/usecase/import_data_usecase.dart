@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:opennutritracker/core/utils/encrypted_backup_codec.dart';
 import 'package:opennutritracker/core/data/data_source/custom_activity_template_dbo.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/favourite_meal_dbo.dart';
@@ -97,9 +99,12 @@ class ImportDataUsecase {
     String customActivityTemplateJsonFileName, {
     String goalSettingsJsonFileName = 'goal_settings.json',
     String favouriteJsonFileName = 'user_favourites.json',
+    String? encryptionPassword,
   }) async {
     final startedOn = ProfileStamp.now();
-    final archive = await _pickAndDecodeArchive();
+    final archive = await _pickAndDecodeArchive(
+      encryptionPassword: encryptionPassword,
+    );
 
     // Decode every entry before writing anything (#1357): the upserts
     // below replace and delete rows on the device, so an archive with a
@@ -327,7 +332,7 @@ class ImportDataUsecase {
   /// [ExportImportFailureReason.unreadableOrWrongFormat]. Note that the
   /// decoder accepts a plain `.csv` as an *empty* archive rather than
   /// rejecting it — that case is caught by [_missingEntry] instead.
-  Future<Archive> _pickAndDecodeArchive() async {
+  Future<Archive> _pickAndDecodeArchive({String? encryptionPassword}) async {
     final result = await _pickFile();
     if (result == null) {
       throw const ExportImportFailure(
@@ -343,11 +348,29 @@ class ImportDataUsecase {
       );
     }
 
-    final zipBytes = await ExportImportFailure.guard(
+    final rawBytes = await ExportImportFailure.guard(
       ExportImportFailureReason.unreadableOrWrongFormat,
       'Could not read the picked file $path',
       () => File(path).readAsBytes(),
     );
+
+    final Uint8List zipBytes;
+    if (EncryptedBackupCodec.isEncryptedBackup(rawBytes)) {
+      if (encryptionPassword == null || encryptionPassword.isEmpty) {
+        throw const ExportImportFailure(
+          ExportImportFailureReason.unreadableOrWrongFormat,
+          'Backup file is encrypted and requires a password',
+        );
+      }
+      zipBytes = await ExportImportFailure.guard(
+        ExportImportFailureReason.unreadableOrWrongFormat,
+        'Could not decrypt encrypted backup $path',
+        () => EncryptedBackupCodec.decryptBytes(rawBytes, encryptionPassword),
+      );
+    } else {
+      zipBytes = rawBytes;
+    }
+
     return ExportImportFailure.guardSync(
       ExportImportFailureReason.unreadableOrWrongFormat,
       'The picked file $path is not a zip archive',

@@ -1,0 +1,212 @@
+{
+  "db_path": "build/uafooddb-bundled/uafooddb.sqlite",
+  "barcode_samples": 100,
+  "barcode_p50_ms": 0.005,
+  "barcode_p95_ms": 0.007,
+  "barcode_target_p95_ms": 100.0,
+  "text_queries_tested": 28,
+  "text_p50_ms": 0.373,
+  "text_p95_ms": 1.12,
+  "text_target_p95_ms": 200.0,
+  "top5_hits": 28,
+  "top5_hit_rate_pct": 100.0,
+  "top5_target_pct": 95.0,
+  "details": [
+    {
+      "query": "молоко яготин",
+      "latency_ms": 1.154,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Молоко Яготинське 2,6%"
+    },
+    {
+      "query": "яготинське 2.6",
+      "latency_ms": 0.37,
+      "hit_count": 4,
+      "top5_matched": true,
+      "top_result": "Молоко Велике Яготинське 2.6%"
+    },
+    {
+      "query": "яготинське 2,6%",
+      "latency_ms": 0.256,
+      "hit_count": 4,
+      "top5_matched": true,
+      "top_result": "Молоко Велике Яготинське 2.6%"
+    },
+    {
+      "query": "творог",
+      "latency_ms": 1.12,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Творог"
+    },
+    {
+      "query": "сир кисломолочний",
+      "latency_ms": 0.861,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Сир Кисломолочний"
+    },
+    {
+      "query": "гречка",
+      "latency_ms": 0.535,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Гречка"
+    },
+    {
+      "query": "гречана каша",
+      "latency_ms": 0.545,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Гречана Каша З Грибами"
+    },
+    {
+      "query": "куряче філе",
+      "latency_ms": 0.556,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Куряче філе мале «Міньйон»"
+    },
+    {
+      "query": "буряк варений",
+      "latency_ms": 0.154,
+      "hit_count": 4,
+      "top5_matched": true,
+      "top_result": "Буряк варений столовий цілий стерилізований"
+    },
+    {
+      "query": "олія олейна",
+      "latency_ms": 0.099,
+      "hit_count": 2,
+      "top5_matched": true,
+      "top_result": "Олія соняшникова \"Олейна традиційна\""
+    },
+    {
+      "query": "м'ясо",
+      "latency_ms": 0.848,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "М'ясо курей у власному соку, консерви м'ясні стерилізовані"
+    },
+    {
+      "query": "м’ясо",
+      "latency_ms": 0.616,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "М'ясо курей у власному соку, консерви м'ясні стерилізовані"
+    },
+    {
+      "query": "борщ",
+      "latency_ms": 0.206,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Борщ традиційний з м'ясом"
+    },
+    {
+      "query": "вареники",
+      "latency_ms": 0.25,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Вареники З Вишнями (Варені)"
+    },
+    {
+      "query": "сирники",
+      "latency_ms": 0.157,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Сирники"
+    },
+    {
+      "query": "деруни",
+      "latency_ms": 0.049,
+      "hit_count": 1,
+      "top5_matched": true,
+      "top_result": "Деруни картопляні"
+    },
+    {
+      "query": "голубці",
+      "latency_ms": 0.117,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Голубці заморожені «Сільські»"
+    },
+    {
+      "query": "банош",
+      "latency_ms": 0.092,
+      "hit_count": 3,
+      "top5_matched": true,
+      "top_result": "Банош карпатський (зі сметаною та бринзою)"
+    },
+    {
+      "query": "узвар",
+      "latency_ms": 0.043,
+      "hit_count": 1,
+      "top5_matched": true,
+      "top_result": "Узвар із сухофруктів (з медом)"
+    },
+    {
+      "query": "яйце варене",
+      "latency_ms": 0.234,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Яйце куряче органічне"
+    },
+    {
+      "query": "вівсянка",
+      "latency_ms": 0.3,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Вівсянка \"Овернайт\", журавлина, чорниця, чіа"
+    },
+    {
+      "query": "картопля",
+      "latency_ms": 0.843,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Картопляне пюре з котлетою по-київськи"
+    },
+    {
+      "query": "яблуко",
+      "latency_ms": 0.543,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Яблуко Морква Гарбуз Пюре"
+    },
+    {
+      "query": "сметана",
+      "latency_ms": 0.491,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Сметана"
+    },
+    {
+      "query": "хліб житній",
+      "latency_ms": 0.928,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Хліб житній «Волинський»"
+    },
+    {
+      "query": "лосось",
+      "latency_ms": 0.428,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Лосось"
+    },
+    {
+      "query": "кефір",
+      "latency_ms": 0.373,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Кефір питний, 2,5% жиру"
+    },
+    {
+      "query": "сало",
+      "latency_ms": 0.245,
+      "hit_count": 5,
+      "top5_matched": true,
+      "top_result": "Сало свиняче (сире)"
+    }
+  ]
+}

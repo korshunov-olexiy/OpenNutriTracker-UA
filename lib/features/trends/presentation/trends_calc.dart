@@ -83,3 +83,63 @@
 
   return (ratePerWeek: ratePerWeek, weeksToTarget: weeksToTarget);
 }
+
+/// Completeness and tracked-days-only macro/kcal averages for a rolling window.
+///
+/// Empty/untracked days are explicitly excluded from the mean so skipped days
+/// never artificially drag down rolling calorie or macro averages.
+({
+  int trackedDays,
+  int windowDays,
+  double completenessPct,
+  double? avgKcal,
+  double? avgProteinG,
+  double? avgFatG,
+  double? avgCarbsG,
+}) dataCompletenessStats(
+  List<({double kcal, double? proteinG, double? fatG, double? carbsG, bool hasConsumed})>
+      days,
+  int windowDays,
+) {
+  final safeWindow = windowDays <= 0 ? 1 : windowDays;
+  final tracked = days.where((d) => d.hasConsumed).toList(growable: false);
+  final count = tracked.length;
+  final pct = ((count / safeWindow) * 100.0).clamp(0.0, 100.0);
+
+  if (count == 0) {
+    return (
+      trackedDays: 0,
+      windowDays: safeWindow,
+      completenessPct: 0.0,
+      avgKcal: null,
+      avgProteinG: null,
+      avgFatG: null,
+      avgCarbsG: null,
+    );
+  }
+
+  double? meanNullable(Iterable<double?> values) {
+    var sum = 0.0;
+    var n = 0;
+    for (final v in values) {
+      if (v != null && v.isFinite) {
+        sum += v;
+        n++;
+      }
+    }
+    return n == 0 ? null : sum / n;
+  }
+
+  final avgKcal =
+      tracked.fold<double>(0.0, (acc, d) => acc + d.kcal) / count;
+
+  return (
+    trackedDays: count,
+    windowDays: safeWindow,
+    completenessPct: pct,
+    avgKcal: avgKcal,
+    avgProteinG: meanNullable(tracked.map((d) => d.proteinG)),
+    avgFatG: meanNullable(tracked.map((d) => d.fatG)),
+    avgCarbsG: meanNullable(tracked.map((d) => d.carbsG)),
+  );
+}

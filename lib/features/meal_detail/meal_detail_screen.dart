@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_fooddb_models.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/presentation/widgets/meal_value_unit_text.dart';
 import 'package:opennutritracker/core/presentation/widgets/image_full_screen.dart';
@@ -26,6 +28,7 @@ import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_placeholder.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_title_expanded.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/off_disclaimer.dart';
+import 'package:opennutritracker/features/meal_detail/presentation/widgets/ua_fooddb_detail_card.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class MealDetailScreen extends StatefulWidget {
@@ -307,6 +310,13 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     );
   }
 
+  UAFoodProduct? _resolveUAFoodProduct() {
+    if (!locator.isRegistered<UAFoodDbDataSource>()) return null;
+    final db = locator<UAFoodDbDataSource>();
+    if (!db.isOpen) return null;
+    return db.findByCodeOrSlug(meal.code);
+  }
+
   Widget _getLoadedContent(
     BuildContext context,
     String totalQuantity,
@@ -494,6 +504,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     servingUnit: meal.servingUnit,
                     showMicronutrients: _showMicronutrients,
                   ),
+                  if (_resolveUAFoodProduct() case final uaProduct?) ...[
+                    const SizedBox(height: Dimens.spacing20),
+                    UAFoodDbDetailCard(product: uaProduct),
+                  ],
                   const SizedBox(height: 32.0),
                   MealInfoButton(
                     url: meal.url,
