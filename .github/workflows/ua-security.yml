@@ -59,6 +59,6 @@ jobs:
 
       - name: Run UAFoodDB licensing and security pytest suite
         run: |
-          python -m pip install -r tools/fooddb/requirements.lock pytest
+          python -m pip install -r tools/fooddb/requirements.lock setuptools pytest
           python -m pip install --no-build-isolation --no-deps -e tools/fooddb
           python -m pytest -v tools/fooddb/tests/test_licensing_and_security.py
