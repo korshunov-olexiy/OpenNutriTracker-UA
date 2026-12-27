@@ -114,6 +114,7 @@ class _ThrowingExportDataUsecase extends ExportDataUsecase {
     String userIntakeCsvFileName = 'user_intake.csv',
     String trackedDayCsvFileName = 'user_tracked_day.csv',
     String goalSettingsJsonFileName = 'goal_settings.json',
+    String? encryptionPassword,
   }) async {
     throw error;
   }
