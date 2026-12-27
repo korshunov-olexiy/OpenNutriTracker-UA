@@ -1,0 +1,64 @@
+name: UA Security Checks
+
+on:
+  push:
+    branches:
+      - main
+      - 'dev/**'
+  pull_request:
+    branches:
+      - main
+      - 'dev/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check for accidental committed secrets or signing keys
+        run: |
+          python3 -c '
+          import pathlib, re, sys
+          forbidden_ext = {".jks", ".keystore", ".p12"}
+          bad_files = []
+          for p in pathlib.Path(".").rglob("*"):
+            if ".git" in p.parts:
+              continue
+            if p.suffix.lower() in forbidden_ext or p.name == "key.properties" or p.name.endswith(".private.pem"):
+              bad_files.append(str(p))
+          if bad_files:
+            print("FORBIDDEN SECRET FILES COMMITTED:", bad_files)
+            sys.exit(1)
+          key_re = re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----")
+          hits = []
+          for p in pathlib.Path(".").rglob("*"):
+            if ".git" in p.parts or not p.is_file() or p.stat().st_size > 2_000_000:
+              continue
+            try:
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+              continue
+            if key_re.search(txt):
+              hits.append(str(p))
+          if hits:
+            print("PRIVATE KEY MATERIAL FOUND IN:", hits)
+            sys.exit(1)
+          print("Secret & keystore scan: CLEAN")
+          '
+
+      - name: Run UAFoodDB licensing and security pytest suite
+        run: |
+          python -m pip install -r tools/fooddb/requirements.lock pytest
+          python -m pip install --no-build-isolation --no-deps -e tools/fooddb
+          python -m pytest -v tools/fooddb/tests/test_licensing_and_security.py

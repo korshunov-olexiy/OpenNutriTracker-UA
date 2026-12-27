@@ -1,0 +1,47 @@
+{
+  "description": "Explicit per-store weighted/variable-measure barcode rules. Never applied universally without store selection.",
+  "rules": [
+    {
+      "store_code": "silpo",
+      "store_name_uk": "Сільпо (вагові товари, конфігуроване правило)",
+      "prefix": "22",
+      "barcode_length": 13,
+      "plu_start": 2,
+      "plu_length": 5,
+      "value_type": "weight_g",
+      "value_start": 7,
+      "value_length": 5,
+      "value_divisor": 1.0,
+      "enabled": true,
+      "notes_uk": "Типовий формат EAN-13 для вагових товарів (22 + 5 цифр PLU + 5 цифр ваги в грамах + контрольна цифра). Застосовується лише при явному виборі мережі."
+    },
+    {
+      "store_code": "atb",
+      "store_name_uk": "АТБ (вагові товари, конфігуроване правило)",
+      "prefix": "27",
+      "barcode_length": 13,
+      "plu_start": 2,
+      "plu_length": 5,
+      "value_type": "weight_g",
+      "value_start": 7,
+      "value_length": 5,
+      "value_divisor": 1.0,
+      "enabled": true,
+      "notes_uk": "Конфігуроване правило для вагових етикеток EAN-13 (27 + 5 цифр PLU + 5 цифр ваги в грамах + контрольна цифра)."
+    },
+    {
+      "store_code": "varus",
+      "store_name_uk": "Varus (вагові товари, конфігуроване правило)",
+      "prefix": "28",
+      "barcode_length": 13,
+      "plu_start": 2,
+      "plu_length": 5,
+      "value_type": "weight_g",
+      "value_start": 7,
+      "value_length": 5,
+      "value_divisor": 1.0,
+      "enabled": false,
+      "notes_uk": "Вимкнено за замовчуванням до підтвердження формату на реальній етикетці магазину."
+    }
+  ]
+}

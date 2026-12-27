@@ -1,0 +1,86 @@
+name: UA Catalog Build (UAFoodDB)
+
+on:
+  push:
+    branches:
+      - 'dev/**'
+    paths:
+      - 'tools/fooddb/config/catalog_build_spec.json'
+  workflow_dispatch:
+    inputs:
+      catalog_version:
+        description: 'Catalog version (default: YYYY.MM.DD UTC)'
+        required: false
+        default: ''
+      off_limit:
+        description: 'Optional limit on Open Food Facts Ukraine rows (blank = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build-uafooddb:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install UAFoodDB ETL + DuckDB for Parquet streaming
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r tools/fooddb/requirements.lock duckdb pytest
+          python -m pip install --no-build-isolation --no-deps -e tools/fooddb
+
+      - name: Verify ETL tests before building production catalog
+        run: python -m pytest -v tools/fooddb/tests
+
+      - name: Fetch open-license datasets (USDA CC0 + Open Food Facts Parquet ODbL)
+        run: |
+          EXTRA=""
+          if [ -n "${{ inputs.off_limit }}" ]; then
+            EXTRA="--limit ${{ inputs.off_limit }}"
+          fi
+          python -m fooddb fetch --profile public --source usda_foundation --source usda_sr_legacy --data-dir build/raw
+          python -m fooddb fetch --profile public --source openfoodfacts --data-dir build/raw $EXTRA
+
+      - name: Build full public UAFoodDB catalog (OFF Ukraine + USDA + 32 UA dishes)
+        run: |
+          VER="${{ inputs.catalog_version }}"
+          VER_FLAG=""
+          if [ -n "$VER" ]; then
+            VER_FLAG="--version $VER"
+          fi
+          python -m fooddb build \
+            --profile public \
+            --data-dir build/raw \
+            --source usda_sr_legacy \
+            --source usda_foundation \
+            --source openfoodfacts \
+            --source ua_recipes \
+            --output build/uafooddb-full \
+            $VER_FLAG
+          python -m fooddb verify --db build/uafooddb-full/uafooddb.sqlite --profile public
+          python -m fooddb benchmark \
+            --db build/uafooddb-full/uafooddb.sqlite \
+            --output build/uafooddb-full/benchmark_report.json
+          cat build/uafooddb-full/quality_report.md
+
+      - name: Upload UAFoodDB catalog artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: uafooddb-public-${{ github.sha }}
+          path: |
+            build/uafooddb-full/uafooddb.sqlite.gz
+            build/uafooddb-full/catalog_manifest.json
+            build/uafooddb-full/quality_report.json
+            build/uafooddb-full/quality_report.md
+            build/uafooddb-full/benchmark_report.json
+          retention-days: 30

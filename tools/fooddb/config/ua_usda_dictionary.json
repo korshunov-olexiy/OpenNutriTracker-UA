@@ -1,0 +1,1042 @@
+{
+  "description": "Verified Ukrainian dictionary mapped to exact USDA FoodData Central SR Legacy fdcIds (CC0 1.0)",
+  "count": 85,
+  "entries": [
+    {
+      "slug": "turkey-breast-raw",
+      "fdc_id": 171098,
+      "en_match": "Turkey, whole, breast, meat only, raw",
+      "name_uk": "Філе індички (сире)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": ["індичка", "індиче філе", "м'ясо індички"]
+    },
+    {
+      "slug": "buckwheat-raw",
+      "fdc_id": 170685,
+      "en_match": "Buckwheat groats, roasted, dry",
+      "name_uk": "Гречка (крупа гречана суха)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "гречка",
+        "гречана крупа",
+        "ядриця"
+      ]
+    },
+    {
+      "slug": "buckwheat-cooked",
+      "fdc_id": 170686,
+      "en_match": "Buckwheat groats, roasted, cooked",
+      "name_uk": "Гречка варена (гречана каша)",
+      "state": "boiled",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "гречана каша",
+        "гречка варена"
+      ]
+    },
+    {
+      "slug": "millet-raw",
+      "fdc_id": 169702,
+      "en_match": "Millet, raw",
+      "name_uk": "Пшоно (крупа пшоняна суха)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "пшоно",
+        "пшоняна крупа"
+      ]
+    },
+    {
+      "slug": "millet-cooked",
+      "fdc_id": 168871,
+      "en_match": "Millet, cooked",
+      "name_uk": "Пшоняна каша варена",
+      "state": "boiled",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "пшоняна каша",
+        "пшоно варене"
+      ]
+    },
+    {
+      "slug": "oats-raw",
+      "fdc_id": 173904,
+      "en_match": "Cereals, oats, regular and quick, not fortified, dry",
+      "name_uk": "Вівсяні пластівці (сухі)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "вівсянка",
+        "геркулес",
+        "вівсяні пластівці"
+      ]
+    },
+    {
+      "slug": "oatmeal-cooked",
+      "fdc_id": 173905,
+      "en_match": "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt",
+      "name_uk": "Вівсяна каша на воді",
+      "state": "boiled",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "вівсянка варена",
+        "вівсяна каша"
+      ]
+    },
+    {
+      "slug": "rice-white-raw",
+      "fdc_id": 169756,
+      "en_match": "Rice, white, long-grain, regular, raw, unenriched",
+      "name_uk": "Рис білий (сухий)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "рис",
+        "рисова крупа"
+      ]
+    },
+    {
+      "slug": "rice-white-cooked",
+      "fdc_id": 169757,
+      "en_match": "Rice, white, long-grain, regular, unenriched, cooked without salt",
+      "name_uk": "Рис білий варений",
+      "state": "boiled",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "рис варений",
+        "рисова каша"
+      ]
+    },
+    {
+      "slug": "barley-raw",
+      "fdc_id": 170284,
+      "en_match": "Barley, pearled, raw",
+      "name_uk": "Перлова крупа (суха)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "перловка",
+        "перлова крупа"
+      ]
+    },
+    {
+      "slug": "barley-cooked",
+      "fdc_id": 170285,
+      "en_match": "Barley, pearled, cooked",
+      "name_uk": "Перлова каша варена",
+      "state": "boiled",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "перловка варена",
+        "перлова каша"
+      ]
+    },
+    {
+      "slug": "cornmeal-yellow",
+      "fdc_id": 168929,
+      "en_match": "Cornmeal, degermed, unenriched, yellow",
+      "name_uk": "Кукурудзяна крупа (борошно)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "кукурудзяна крупа",
+        "полента"
+      ]
+    },
+    {
+      "slug": "semolina-raw",
+      "fdc_id": 168933,
+      "en_match": "Semolina, unenriched",
+      "name_uk": "Манна крупа (манка)",
+      "state": "raw",
+      "category_uk": "Крупи та злаки",
+      "aliases": [
+        "манка",
+        "манна крупа"
+      ]
+    },
+    {
+      "slug": "wheat-flour",
+      "fdc_id": 169761,
+      "en_match": "Wheat flour, white, all-purpose, unenriched",
+      "name_uk": "Борошно пшеничне",
+      "state": "raw",
+      "category_uk": "Борошно та випічка",
+      "aliases": [
+        "борошно",
+        "мука пшенична"
+      ]
+    },
+    {
+      "slug": "rye-bread",
+      "fdc_id": 172684,
+      "en_match": "Bread, rye",
+      "name_uk": "Хліб житній",
+      "state": "ready",
+      "category_uk": "Хліб та випічка",
+      "aliases": [
+        "житній хліб",
+        "чорний хліб"
+      ]
+    },
+    {
+      "slug": "white-bread",
+      "fdc_id": 174925,
+      "en_match": "Bread, white, commercially prepared, toasted",
+      "name_uk": "Хліб пшеничний (батон)",
+      "state": "ready",
+      "category_uk": "Хліб та випічка",
+      "aliases": [
+        "білий хліб",
+        "батон"
+      ]
+    },
+    {
+      "slug": "chicken-breast-raw",
+      "fdc_id": 171509,
+      "en_match": "Chicken, broilers or fryers, breast, skinless, boneless, meat only, with added solution, raw",
+      "name_uk": "Куряче філе (сире)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "куряча грудка",
+        "філе курки",
+        "м'ясо курки"
+      ]
+    },
+    {
+      "slug": "chicken-breast-baked",
+      "fdc_id": 171477,
+      "en_match": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+      "name_uk": "Куряче філе запечене",
+      "state": "baked",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "куряча грудка запечена",
+        "філе куряче печене"
+      ]
+    },
+    {
+      "slug": "chicken-breast-boiled",
+      "fdc_id": 171478,
+      "en_match": "Chicken, broilers or fryers, breast, meat only, cooked, stewed",
+      "name_uk": "Куряче філе варене",
+      "state": "boiled",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "куряча грудка варена"
+      ]
+    },
+    {
+      "slug": "pork-loin-raw",
+      "fdc_id": 168249,
+      "en_match": "Pork, fresh, loin, tenderloin, separable lean only, raw",
+      "name_uk": "Свинина (вирізка / пісне м'ясо, сира)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "свинина",
+        "м'ясо свинини"
+      ]
+    },
+    {
+      "slug": "pork-shoulder-raw",
+      "fdc_id": 167843,
+      "en_match": "Pork, fresh, shoulder, whole, separable lean and fat, raw",
+      "name_uk": "Свинина (лопатка / м'ясо, сира)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "свинина лопатка",
+        "м'ясо свинина"
+      ]
+    },
+    {
+      "slug": "pork-fatback",
+      "fdc_id": 167861,
+      "en_match": "Pork, fresh, variety meats and by-products, leaf fat, raw",
+      "name_uk": "Сало свиняче (сире)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "сало",
+        "шпик"
+      ]
+    },
+    {
+      "slug": "beef-lean-raw",
+      "fdc_id": 174051,
+      "en_match": "Beef, chuck, arm pot roast, separable lean only, trimmed to 1/8\" fat, all grades, raw",
+      "name_uk": "Яловичина пісна (сира)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "яловичина",
+        "м'ясо яловичини",
+        "говядина"
+      ]
+    },
+    {
+      "slug": "beef-ground-raw",
+      "fdc_id": 171796,
+      "en_match": "Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)",
+      "name_uk": "Фарш яловичий (15% жиру, сирий)",
+      "state": "raw",
+      "category_uk": "М'ясо та птиця",
+      "aliases": [
+        "фарш",
+        "яловичий фарш",
+        "м'ясо"
+      ]
+    },
+    {
+      "slug": "salmon-raw",
+      "fdc_id": 175167,
+      "en_match": "Fish, salmon, Atlantic, farmed, raw",
+      "name_uk": "Лосось атлантичний (сирий)",
+      "state": "raw",
+      "category_uk": "Риба та морепродукти",
+      "aliases": [
+        "лосось",
+        "сьомга",
+        "червона риба"
+      ]
+    },
+    {
+      "slug": "herring-raw",
+      "fdc_id": 175116,
+      "en_match": "Fish, herring, Atlantic, raw",
+      "name_uk": "Оселедець атлантичний (сирий)",
+      "state": "raw",
+      "category_uk": "Риба та морепродукти",
+      "aliases": [
+        "оселедець",
+        "риба"
+      ]
+    },
+    {
+      "slug": "mackerel-raw",
+      "fdc_id": 175119,
+      "en_match": "Fish, mackerel, Atlantic, raw",
+      "name_uk": "Скумбрія атлантична (сира)",
+      "state": "raw",
+      "category_uk": "Риба та морепродукти",
+      "aliases": [
+        "скумбрія",
+        "риба"
+      ]
+    },
+    {
+      "slug": "cod-raw",
+      "fdc_id": 171955,
+      "en_match": "Fish, cod, Atlantic, raw",
+      "name_uk": "Тріска / біла риба (сира)",
+      "state": "raw",
+      "category_uk": "Риба та морепродукти",
+      "aliases": [
+        "тріска",
+        "хек",
+        "біла риба"
+      ]
+    },
+    {
+      "slug": "egg-raw",
+      "fdc_id": 171287,
+      "en_match": "Egg, whole, raw, fresh",
+      "name_uk": "Яйце куряче (сире)",
+      "state": "raw",
+      "category_uk": "Яйця",
+      "aliases": [
+        "яйце",
+        "яйця",
+        "курячі яйця"
+      ]
+    },
+    {
+      "slug": "egg-boiled",
+      "fdc_id": 173424,
+      "en_match": "Egg, whole, cooked, hard-boiled",
+      "name_uk": "Яйце куряче варене",
+      "state": "boiled",
+      "category_uk": "Яйця",
+      "aliases": [
+        "варене яйце",
+        "яйця варені",
+        "варені яйця"
+      ]
+    },
+    {
+      "slug": "egg-fried",
+      "fdc_id": 173423,
+      "en_match": "Egg, whole, cooked, fried",
+      "name_uk": "Яєчня смажена (яйце смажене)",
+      "state": "fried",
+      "category_uk": "Яйця",
+      "aliases": [
+        "яєчня",
+        "смажене яйце"
+      ]
+    },
+    {
+      "slug": "milk-2-0",
+      "fdc_id": 171267,
+      "en_match": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+      "name_uk": "Молоко коров'яче 2%",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "молоко",
+        "молоко 2%"
+      ]
+    },
+    {
+      "slug": "milk-3-25",
+      "fdc_id": 171265,
+      "en_match": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "name_uk": "Молоко коров'яче 3.25%",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "молоко цільне",
+        "молоко 3.2%"
+      ]
+    },
+    {
+      "slug": "kefir-lowfat",
+      "fdc_id": 170904,
+      "en_match": "Kefir, lowfat, plain, LIFEWAY",
+      "name_uk": "Кефір нежирний",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "кефір",
+        "кефир"
+      ]
+    },
+    {
+      "slug": "yogurt-plain",
+      "fdc_id": 171284,
+      "en_match": "Yogurt, plain, whole milk",
+      "name_uk": "Йогурт натуральний без цукру",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "йогурт",
+        "натуральний йогурт"
+      ]
+    },
+    {
+      "slug": "sour-cream",
+      "fdc_id": 171257,
+      "en_match": "Cream, sour, cultured",
+      "name_uk": "Сметана 20%",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "сметана",
+        "сметана 20%"
+      ]
+    },
+    {
+      "slug": "cottage-cheese-2",
+      "fdc_id": 172182,
+      "en_match": "Cheese, cottage, lowfat, 2% milkfat",
+      "name_uk": "Сир кисломолочний 2%",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "творог",
+        "творог 2%",
+        "домашній сир",
+        "сир кисломолочний"
+      ]
+    },
+    {
+      "slug": "cottage-cheese-5",
+      "fdc_id": 172179,
+      "en_match": "Cheese, cottage, creamed, large or small curd",
+      "name_uk": "Сир кисломолочний класичний (4–5%)",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "творог",
+        "творог 5%",
+        "домашній сир",
+        "сир кисломолочний"
+      ]
+    },
+    {
+      "slug": "hard-cheese-gouda",
+      "fdc_id": 171241,
+      "en_match": "Cheese, gouda",
+      "name_uk": "Сир твердий (Гауда)",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "твердий сир",
+        "сир гауда"
+      ]
+    },
+    {
+      "slug": "bryndza-feta",
+      "fdc_id": 173420,
+      "en_match": "Cheese, feta",
+      "name_uk": "Бринза / сир Фета",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "бринза",
+        "фета",
+        "сир бринза"
+      ]
+    },
+    {
+      "slug": "butter-unsalted",
+      "fdc_id": 173430,
+      "en_match": "Butter, without salt",
+      "name_uk": "Масло вершкове 82%",
+      "state": "ready",
+      "category_uk": "Молочні продукти",
+      "aliases": [
+        "вершкове масло",
+        "масло 82%",
+        "солодковершкове масло"
+      ]
+    },
+    {
+      "slug": "sunflower-oil",
+      "fdc_id": 171025,
+      "en_match": "Oil, sunflower, linoleic, (approx. 65%)",
+      "name_uk": "Олія соняшникова",
+      "state": "ready",
+      "category_uk": "Олії та жири",
+      "aliases": [
+        "олія",
+        "соняшникова олія",
+        "рослинна олія"
+      ]
+    },
+    {
+      "slug": "olive-oil",
+      "fdc_id": 171413,
+      "en_match": "Oil, olive, salad or cooking",
+      "name_uk": "Олія оливкова",
+      "state": "ready",
+      "category_uk": "Олії та жири",
+      "aliases": [
+        "оливкова олія"
+      ]
+    },
+    {
+      "slug": "beet-raw",
+      "fdc_id": 169145,
+      "en_match": "Beets, raw",
+      "name_uk": "Буряк червоний (сирий)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "буряк",
+        "свекла"
+      ]
+    },
+    {
+      "slug": "beet-boiled",
+      "fdc_id": 169146,
+      "en_match": "Beets, cooked, boiled, drained",
+      "name_uk": "Буряк варений",
+      "state": "boiled",
+      "category_uk": "Овочі",
+      "aliases": [
+        "буряк варений",
+        "варений буряк",
+        "свекла варена"
+      ]
+    },
+    {
+      "slug": "potato-raw",
+      "fdc_id": 170026,
+      "en_match": "Potatoes, flesh and skin, raw",
+      "name_uk": "Картопля (сира)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "картопля",
+        "картошка",
+        "бараболя"
+      ]
+    },
+    {
+      "slug": "potato-boiled",
+      "fdc_id": 170440,
+      "en_match": "Potatoes, boiled, cooked without skin, flesh, without salt",
+      "name_uk": "Картопля варена",
+      "state": "boiled",
+      "category_uk": "Овочі",
+      "aliases": [
+        "варена картопля",
+        "картопля відварна"
+      ]
+    },
+    {
+      "slug": "cabbage-raw",
+      "fdc_id": 169975,
+      "en_match": "Cabbage, raw",
+      "name_uk": "Капуста білокачанна (сира)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "капуста",
+        "свіжа капуста"
+      ]
+    },
+    {
+      "slug": "sauerkraut",
+      "fdc_id": 169279,
+      "en_match": "Sauerkraut, canned, solids and liquids",
+      "name_uk": "Капуста квашена",
+      "state": "fermented",
+      "category_uk": "Овочі",
+      "aliases": [
+        "квашена капуста",
+        "кисла капуста"
+      ]
+    },
+    {
+      "slug": "carrot-raw",
+      "fdc_id": 170393,
+      "en_match": "Carrots, raw",
+      "name_uk": "Морква (сира)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "морква",
+        "морковка"
+      ]
+    },
+    {
+      "slug": "carrot-boiled",
+      "fdc_id": 170394,
+      "en_match": "Carrots, cooked, boiled, drained, without salt",
+      "name_uk": "Морква варена",
+      "state": "boiled",
+      "category_uk": "Овочі",
+      "aliases": [
+        "варена морква"
+      ]
+    },
+    {
+      "slug": "onion-raw",
+      "fdc_id": 170000,
+      "en_match": "Onions, raw",
+      "name_uk": "Цибуля ріпчаста (сира)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "цибуля",
+        "лук"
+      ]
+    },
+    {
+      "slug": "garlic-raw",
+      "fdc_id": 169230,
+      "en_match": "Garlic, raw",
+      "name_uk": "Часник (свіжий)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "часник",
+        "чеснок"
+      ]
+    },
+    {
+      "slug": "tomato-raw",
+      "fdc_id": 170457,
+      "en_match": "Tomatoes, red, ripe, raw, year round average",
+      "name_uk": "Помідор (томат свіжий)",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "помідор",
+        "томат",
+        "помідори"
+      ]
+    },
+    {
+      "slug": "tomato-paste",
+      "fdc_id": 170459,
+      "en_match": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)",
+      "name_uk": "Томатна паста (без солі)",
+      "state": "canned",
+      "category_uk": "Соуси та пасти",
+      "aliases": [
+        "томатна паста",
+        "томат"
+      ]
+    },
+    {
+      "slug": "cucumber-raw",
+      "fdc_id": 168409,
+      "en_match": "Cucumber, with peel, raw",
+      "name_uk": "Огірок свіжий",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "огірок",
+        "огірки"
+      ]
+    },
+    {
+      "slug": "pickled-cucumber",
+      "fdc_id": 169379,
+      "en_match": "Pickles, cucumber, sour",
+      "name_uk": "Огірок солоний / квашений",
+      "state": "fermented",
+      "category_uk": "Овочі",
+      "aliases": [
+        "солоний огірок",
+        "квашений огірок",
+        "маринований огірок"
+      ]
+    },
+    {
+      "slug": "bell-pepper-raw",
+      "fdc_id": 170108,
+      "en_match": "Peppers, sweet, red, raw",
+      "name_uk": "Перець солодкий червоний",
+      "state": "raw",
+      "category_uk": "Овочі",
+      "aliases": [
+        "болгарський перець",
+        "солодкий перець"
+      ]
+    },
+    {
+      "slug": "sorrel-greens",
+      "fdc_id": 168462,
+      "en_match": "Spinach, raw",
+      "name_uk": "Щавель / зелень шпинатна (сирий)",
+      "state": "raw",
+      "category_uk": "Овочі та зелень",
+      "aliases": [
+        "щавель",
+        "шпинат",
+        "зелень"
+      ]
+    },
+    {
+      "slug": "mushrooms-raw",
+      "fdc_id": 169251,
+      "en_match": "Mushrooms, white, raw",
+      "name_uk": "Печериці свіжі (гриби)",
+      "state": "raw",
+      "category_uk": "Гриби",
+      "aliases": [
+        "гриби",
+        "печериці",
+        "шампіньйони"
+      ]
+    },
+    {
+      "slug": "peas-dry",
+      "fdc_id": 172428,
+      "en_match": "Peas, green, split, mature seeds, raw",
+      "name_uk": "Горох колотий (сухий)",
+      "state": "raw",
+      "category_uk": "Бобові",
+      "aliases": [
+        "горох",
+        "сухий горох"
+      ]
+    },
+    {
+      "slug": "beans-dry",
+      "fdc_id": 175193,
+      "en_match": "Beans, kidney, all types, mature seeds, raw",
+      "name_uk": "Квасоля (суха)",
+      "state": "raw",
+      "category_uk": "Бобові",
+      "aliases": [
+        "квасоля",
+        "фасоль"
+      ]
+    },
+    {
+      "slug": "beans-boiled",
+      "fdc_id": 173740,
+      "en_match": "Beans, kidney, all types, mature seeds, cooked, boiled, without salt",
+      "name_uk": "Квасоля варена",
+      "state": "boiled",
+      "category_uk": "Бобові",
+      "aliases": [
+        "варена квасоля",
+        "квасоля відварна"
+      ]
+    },
+    {
+      "slug": "lentils-raw",
+      "fdc_id": 172420,
+      "en_match": "Lentils, raw",
+      "name_uk": "Сочевиця (суха)",
+      "state": "raw",
+      "category_uk": "Бобові",
+      "aliases": [
+        "сочевиця",
+        "чечевиця"
+      ]
+    },
+    {
+      "slug": "lentils-boiled",
+      "fdc_id": 172421,
+      "en_match": "Lentils, mature seeds, cooked, boiled, without salt",
+      "name_uk": "Сочевиця варена",
+      "state": "boiled",
+      "category_uk": "Бобові",
+      "aliases": [
+        "варена сочевиця"
+      ]
+    },
+    {
+      "slug": "apple-raw",
+      "fdc_id": 171689,
+      "en_match": "Apples, raw, without skin",
+      "name_uk": "Яблуко свіже",
+      "state": "raw",
+      "category_uk": "Фрукти та ягоди",
+      "aliases": [
+        "яблуко",
+        "яблука"
+      ]
+    },
+    {
+      "slug": "apple-dried",
+      "fdc_id": 171691,
+      "en_match": "Apples, dried, sulfured, uncooked",
+      "name_uk": "Яблука сушені (сухофрукти)",
+      "state": "dried",
+      "category_uk": "Сухофрукти",
+      "aliases": [
+        "сушені яблука",
+        "сушка яблука"
+      ]
+    },
+    {
+      "slug": "pear-dried",
+      "fdc_id": 169121,
+      "en_match": "Pears, dried, sulfured, uncooked",
+      "name_uk": "Груші сушені (сухофрукти)",
+      "state": "dried",
+      "category_uk": "Сухофрукти",
+      "aliases": [
+        "сушені груші",
+        "сушка груші"
+      ]
+    },
+    {
+      "slug": "prunes-dried",
+      "fdc_id": 168162,
+      "en_match": "Plums, dried (prunes), uncooked",
+      "name_uk": "Чорнослив (слива сушена)",
+      "state": "dried",
+      "category_uk": "Сухофрукти",
+      "aliases": [
+        "чорнослив",
+        "сушені сливи"
+      ]
+    },
+    {
+      "slug": "raisins",
+      "fdc_id": 168164,
+      "en_match": "Raisins, golden, seedless",
+      "name_uk": "Родзинки (ізюм)",
+      "state": "dried",
+      "category_uk": "Сухофрукти",
+      "aliases": [
+        "родзинки",
+        "ізюм"
+      ]
+    },
+    {
+      "slug": "sour-cherry",
+      "fdc_id": 173954,
+      "en_match": "Cherries, sour, red, raw",
+      "name_uk": "Вишня свіжа / заморожена",
+      "state": "raw",
+      "category_uk": "Фрукти та ягоди",
+      "aliases": [
+        "вишня",
+        "вишні"
+      ]
+    },
+    {
+      "slug": "banana-raw",
+      "fdc_id": 173944,
+      "en_match": "Bananas, raw",
+      "name_uk": "Банан свіжий",
+      "state": "raw",
+      "category_uk": "Фрукти та ягоди",
+      "aliases": [
+        "банан",
+        "банани"
+      ]
+    },
+    {
+      "slug": "strawberry-raw",
+      "fdc_id": 167762,
+      "en_match": "Strawberries, raw",
+      "name_uk": "Полуниця свіжа",
+      "state": "raw",
+      "category_uk": "Фрукти та ягоди",
+      "aliases": [
+        "полуниця",
+        "клубніка"
+      ]
+    },
+    {
+      "slug": "walnut",
+      "fdc_id": 170187,
+      "en_match": "Nuts, walnuts, english",
+      "name_uk": "Горіх волоський",
+      "state": "raw",
+      "category_uk": "Горіхи та насіння",
+      "aliases": [
+        "волоський горіх",
+        "грецький горіх"
+      ]
+    },
+    {
+      "slug": "almond",
+      "fdc_id": 170567,
+      "en_match": "Nuts, almonds",
+      "name_uk": "Мигдаль",
+      "state": "raw",
+      "category_uk": "Горіхи та насіння",
+      "aliases": [
+        "мигдаль",
+        "мигдальний горіх"
+      ]
+    },
+    {
+      "slug": "sunflower-seeds",
+      "fdc_id": 170562,
+      "en_match": "Seeds, sunflower seed kernels, dried",
+      "name_uk": "Насіння соняшнику (очищене)",
+      "state": "dried",
+      "category_uk": "Горіхи та насіння",
+      "aliases": [
+        "насіння соняшнику",
+        "соняшникове насіння"
+      ]
+    },
+    {
+      "slug": "pumpkin-seeds",
+      "fdc_id": 170556,
+      "en_match": "Seeds, pumpkin and squash seed kernels, dried",
+      "name_uk": "Насіння гарбуза (очищене)",
+      "state": "dried",
+      "category_uk": "Горіхи та насіння",
+      "aliases": [
+        "насіння гарбуза",
+        "гарбузове насіння"
+      ]
+    },
+    {
+      "slug": "sugar-white",
+      "fdc_id": 169655,
+      "en_match": "Sugars, granulated",
+      "name_uk": "Цукор білий",
+      "state": "ready",
+      "category_uk": "Солодощі та приправи",
+      "aliases": [
+        "цукор",
+        "сахар"
+      ]
+    },
+    {
+      "slug": "honey",
+      "fdc_id": 169640,
+      "en_match": "Honey",
+      "name_uk": "Мед бджолиний",
+      "state": "ready",
+      "category_uk": "Солодощі та приправи",
+      "aliases": [
+        "мед",
+        "натуральний мед"
+      ]
+    },
+    {
+      "slug": "starch",
+      "fdc_id": 169698,
+      "en_match": "Cornstarch",
+      "name_uk": "Крохмаль харчовий",
+      "state": "ready",
+      "category_uk": "Борошно та випічка",
+      "aliases": [
+        "крохмаль",
+        "картопляний крохмаль",
+        "кукурудзяний крохмаль"
+      ]
+    },
+    {
+      "slug": "yeast-dry",
+      "fdc_id": 175043,
+      "en_match": "Leavening agents, yeast, baker's, active dry",
+      "name_uk": "Дріжджі сухі хлібопекарські",
+      "state": "dried",
+      "category_uk": "Борошно та випічка",
+      "aliases": [
+        "дріжджі"
+      ]
+    },
+    {
+      "slug": "salt-table",
+      "fdc_id": 173468,
+      "en_match": "Salt, table",
+      "name_uk": "Сіль кухонна",
+      "state": "ready",
+      "category_uk": "Солодощі та приправи",
+      "aliases": [
+        "сіль"
+      ]
+    },
+    {
+      "slug": "water-drinking",
+      "fdc_id": 173647,
+      "en_match": "Beverages, water, tap, drinking",
+      "name_uk": "Вода питна",
+      "state": "ready",
+      "category_uk": "Напої",
+      "aliases": [
+        "вода",
+        "питна вода"
+      ]
+    },
+    {
+      "slug": "coffee-brewed",
+      "fdc_id": 171890,
+      "en_match": "Beverages, coffee, brewed, prepared with tap water",
+      "name_uk": "Кава заварена чорна",
+      "state": "ready",
+      "category_uk": "Напої",
+      "aliases": [
+        "кава",
+        "чорна кава",
+        "американо",
+        "еспресо"
+      ]
+    },
+    {
+      "slug": "tea-black",
+      "fdc_id": 173227,
+      "en_match": "Beverages, tea, black, brewed, prepared with tap water",
+      "name_uk": "Чай чорний заварений",
+      "state": "ready",
+      "category_uk": "Напої",
+      "aliases": [
+        "чай",
+        "чорний чай"
+      ]
+    }
+  ]
+}

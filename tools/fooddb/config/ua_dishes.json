@@ -1,0 +1,594 @@
+{
+  "description": "32 traditional Ukrainian dishes & variants calculated deterministically from USDA FoodData Central CC0 reference ingredients. Zero fabricated nutrition values.",
+  "dishes": [
+    {
+      "slug": "ua-dish-borshch-pork",
+      "name_uk": "Борщ український класичний (зі свининою)",
+      "name_en": "Ukrainian Red Borscht with Pork",
+      "dish_category": "Перші страви",
+      "aliases": ["борщ", "червоний борщ", "український борщ"],
+      "default_servings": 6,
+      "yield_factor": 0.92,
+      "cookware_tare_g": 1200,
+      "notes_uk": "Класичний український борщ на свинячому бульйоні з буряком, капустою, картоплею та томатною пастою. Розраховано з довідникових сирих інгредієнтів.",
+      "variants": [{"name_uk": "Борщ пісний (з квасолею)", "variant_slug": "ua-dish-borshch-lent", "description_uk": "Вегетаріанський варіант без м'яса з вареною квасолею"}],
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1800, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "pork-shoulder-raw", "name_uk": "Свинина (лопатка)", "gross_weight_g": 350, "edible_portion_factor": 0.95, "state": "raw"},
+        {"ingredient_slug": "beet-raw", "name_uk": "Буряк червоний", "gross_weight_g": 300, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 350, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "cabbage-raw", "name_uk": "Капуста білокачанна", "gross_weight_g": 300, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 120, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "tomato-paste", "name_uk": "Томатна паста", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "canned"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "garlic-raw", "name_uk": "Часник", "gross_weight_g": 10, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 12, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-borshch-lent",
+      "name_uk": "Борщ український пісний (з квасолею)",
+      "name_en": "Ukrainian Lenten Borscht with Beans",
+      "dish_category": "Перші страви",
+      "aliases": ["пісний борщ", "борщ з квасолею", "вегетаріанський борщ"],
+      "default_servings": 6,
+      "yield_factor": 0.92,
+      "cookware_tare_g": 1200,
+      "notes_uk": "Пісний борщ без м'яса на овочевому відварі з квасолею.",
+      "variants": [{"name_uk": "Борщ класичний зі свининою", "variant_slug": "ua-dish-borshch-pork", "description_uk": "М'ясний класичний варіант"}],
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1800, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "beans-boiled", "name_uk": "Квасоля варена", "gross_weight_g": 250, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "beet-raw", "name_uk": "Буряк червоний", "gross_weight_g": 300, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 350, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "cabbage-raw", "name_uk": "Капуста білокачанна", "gross_weight_g": 300, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 120, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "tomato-paste", "name_uk": "Томатна паста", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "canned"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 30, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 12, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-green-borshch",
+      "name_uk": "Зелений борщ (зі щавлем та яйцем)",
+      "name_en": "Ukrainian Green Sorrel Borscht",
+      "dish_category": "Перші страви",
+      "aliases": ["зелений борщ", "щавлевий борщ", "борщ зелений"],
+      "default_servings": 5,
+      "yield_factor": 0.93,
+      "cookware_tare_g": 1000,
+      "notes_uk": "Зелений борщ на курячому бульйоні з картоплею, зеленню та вареним яйцем.",
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1500, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "chicken-breast-raw", "name_uk": "Куряче філе", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 350, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "sorrel-greens", "name_uk": "Щавель / зелень", "gross_weight_g": 200, "edible_portion_factor": 0.9, "state": "raw"},
+        {"ingredient_slug": "egg-boiled", "name_uk": "Яйце варене", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 80, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 80, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 15, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 10, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kapusniak",
+      "name_uk": "Капусняк український (з квашеною капустою та пшоном)",
+      "name_en": "Ukrainian Kapusniak (Sauerkraut & Millet Soup)",
+      "dish_category": "Перші страви",
+      "aliases": ["капусняк", "капусняк з пшоном"],
+      "default_servings": 6,
+      "yield_factor": 0.92,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1700, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "pork-shoulder-raw", "name_uk": "Свинина", "gross_weight_g": 350, "edible_portion_factor": 0.95, "state": "raw"},
+        {"ingredient_slug": "sauerkraut", "name_uk": "Капуста квашена", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "fermented"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 300, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "millet-raw", "name_uk": "Пшоно", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 100, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 8, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kulish",
+      "name_uk": "Куліш козацький (пшоняний із салом)",
+      "name_en": "Ukrainian Cossack Kulish (Millet Porridge with Pork Fatback)",
+      "dish_category": "Перші страви",
+      "aliases": ["куліш", "козацький куліш", "пшоняний куліш"],
+      "default_servings": 5,
+      "yield_factor": 0.90,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1200, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "millet-raw", "name_uk": "Пшоно", "gross_weight_g": 220, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 300, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "pork-fatback", "name_uk": "Сало свиняче", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 120, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 80, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 10, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-rozsolnyk",
+      "name_uk": "Розсольник (з перловкою та солоними огірками)",
+      "name_en": "Ukrainian Rozsolnyk (Pickle & Barley Soup)",
+      "dish_category": "Перші страви",
+      "aliases": ["розсольник", "рассольник"],
+      "default_servings": 6,
+      "yield_factor": 0.92,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1700, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "beef-lean-raw", "name_uk": "Яловичина пісна", "gross_weight_g": 300, "edible_portion_factor": 0.95, "state": "raw"},
+        {"ingredient_slug": "barley-raw", "name_uk": "Перлова крупа", "gross_weight_g": 90, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 350, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "pickled-cucumber", "name_uk": "Огірок солоний", "gross_weight_g": 200, "edible_portion_factor": 1.0, "state": "fermented"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 100, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-buckwheat-porridge",
+      "name_uk": "Гречана каша розсипчаста (на воді з вершковим маслом)",
+      "name_en": "Buckwheat Porridge with Butter",
+      "dish_category": "Каші та гарніри",
+      "aliases": ["гречана каша", "гречка з маслом"],
+      "default_servings": 4,
+      "yield_factor": 0.94,
+      "ingredients": [
+        {"ingredient_slug": "buckwheat-raw", "name_uk": "Гречана крупа", "gross_weight_g": 250, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 550, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 4, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-millet-porridge",
+      "name_uk": "Пшоняна каша на воді з маслом",
+      "name_en": "Millet Porridge with Butter",
+      "dish_category": "Каші та гарніри",
+      "aliases": ["пшоняна каша", "каша з пшона"],
+      "default_servings": 4,
+      "yield_factor": 0.93,
+      "ingredients": [
+        {"ingredient_slug": "millet-raw", "name_uk": "Пшоно", "gross_weight_g": 220, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 600, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 4, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-banosh",
+      "name_uk": "Банош карпатський (зі сметаною та бринзою)",
+      "name_en": "Carpathian Banosh with Sour Cream and Bryndza",
+      "dish_category": "Каші та гарніри",
+      "aliases": ["банош", "бануш", "карпатський банош"],
+      "default_servings": 4,
+      "yield_factor": 0.90,
+      "ingredients": [
+        {"ingredient_slug": "cornmeal-yellow", "name_uk": "Кукурудзяна крупа", "gross_weight_g": 200, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sour-cream", "name_uk": "Сметана 20%", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 250, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "bryndza-feta", "name_uk": "Бринза", "gross_weight_g": 120, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "pork-fatback", "name_uk": "Шкварки з сала", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 3, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-mashed-potatoes",
+      "name_uk": "Картопляне пюре (з молоком і вершковим маслом)",
+      "name_en": "Mashed Potatoes with Milk and Butter",
+      "dish_category": "Каші та гарніри",
+      "aliases": ["картопляне пюре", "пюре", "товчена картопля"],
+      "default_servings": 4,
+      "yield_factor": 0.96,
+      "ingredients": [
+        {"ingredient_slug": "potato-boiled", "name_uk": "Картопля варена", "gross_weight_g": 700, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "milk-2-0", "name_uk": "Молоко 2%", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 40, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 5, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-varenyky-potato",
+      "name_uk": "Вареники з картоплею та смаженою цибулею",
+      "name_en": "Varenyky with Potato Filling",
+      "dish_category": "Борошняні страви",
+      "aliases": ["вареники", "вареники з картоплею"],
+      "default_servings": 4,
+      "yield_factor": 1.08,
+      "variants": [
+        {"name_uk": "Вареники з сиром кисломолочним", "variant_slug": "ua-dish-varenyky-cottage-cheese", "description_uk": "Із сиром та яйцем"},
+        {"name_uk": "Вареники з вишнею", "variant_slug": "ua-dish-varenyky-cherry", "description_uk": "Солодкий варіант із вишнею"}
+      ],
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "potato-boiled", "name_uk": "Картопля варена", "gross_weight_g": 450, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-varenyky-cottage-cheese",
+      "name_uk": "Вареники з сиром кисломолочним",
+      "name_en": "Varenyky with Cottage Cheese",
+      "dish_category": "Борошняні страви",
+      "aliases": ["вареники з сиром", "вареники з творогом"],
+      "default_servings": 4,
+      "yield_factor": 1.08,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "cottage-cheese-5", "name_uk": "Сир кисломолочний", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 4, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-varenyky-cherry",
+      "name_uk": "Вареники з вишнею",
+      "name_en": "Varenyky with Sour Cherries",
+      "dish_category": "Борошняні страви",
+      "aliases": ["вареники з вишнею", "вареники з вишнями"],
+      "default_servings": 4,
+      "yield_factor": 1.06,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "kefir-lowfat", "name_uk": "Кефір", "gross_weight_g": 180, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sour-cherry", "name_uk": "Вишня без кісточки", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "starch", "name_uk": "Крохмаль", "gross_weight_g": 15, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-halushky",
+      "name_uk": "Галушки полтавські (на кефірі з вершковим маслом)",
+      "name_en": "Poltava Halushky (Dumplings)",
+      "dish_category": "Борошняні страви",
+      "aliases": ["галушки", "полтавські галушки"],
+      "default_servings": 4,
+      "yield_factor": 1.15,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "kefir-lowfat", "name_uk": "Кефір", "gross_weight_g": 250, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 35, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 5, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-holubtsi",
+      "name_uk": "Голубці (зі свининою, рисом та томатною підливою)",
+      "name_en": "Ukrainian Holubtsi (Stuffed Cabbage Rolls)",
+      "dish_category": "Основні страви",
+      "aliases": ["голубці", "голубці з м'ясом"],
+      "default_servings": 6,
+      "yield_factor": 0.92,
+      "ingredients": [
+        {"ingredient_slug": "cabbage-raw", "name_uk": "Капуста білокачанна", "gross_weight_g": 650, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "pork-shoulder-raw", "name_uk": "Свинина (фарш)", "gross_weight_g": 450, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "rice-white-raw", "name_uk": "Рис білий", "gross_weight_g": 120, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 150, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 120, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "tomato-paste", "name_uk": "Томатна паста", "gross_weight_g": 70, "edible_portion_factor": 1.0, "state": "canned"},
+        {"ingredient_slug": "sour-cream", "name_uk": "Сметана", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 10, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-deruny",
+      "name_uk": "Деруни картопляні",
+      "name_en": "Ukrainian Deruny (Potato Pancakes)",
+      "dish_category": "Основні страви",
+      "aliases": ["деруни", "тертюхи", "драники"],
+      "default_servings": 4,
+      "yield_factor": 0.82,
+      "ingredients": [
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 800, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 45, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова (для смаження)", "gross_weight_g": 45, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-nalysnyky-cheese",
+      "name_uk": "Налисники з сиром кисломолочним",
+      "name_en": "Ukrainian Nalysnyky (Crepes with Sweet Cottage Cheese)",
+      "dish_category": "Борошняні страви",
+      "aliases": ["налисники", "млинці з сиром", "налисники з творогом"],
+      "default_servings": 4,
+      "yield_factor": 0.88,
+      "ingredients": [
+        {"ingredient_slug": "milk-2-0", "name_uk": "Молоко 2%", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйця", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "cottage-cheese-5", "name_uk": "Сир кисломолочний", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 35, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-syrnyky",
+      "name_uk": "Сирники класичні",
+      "name_en": "Ukrainian Syrnyky (Cottage Cheese Pancakes)",
+      "dish_category": "Сніданки та десерти",
+      "aliases": ["сирники", "творожники"],
+      "default_servings": 3,
+      "yield_factor": 0.86,
+      "ingredients": [
+        {"ingredient_slug": "cottage-cheese-5", "name_uk": "Сир кисломолочний", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 30, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-lazy-varenyky",
+      "name_uk": "Ліниві вареники (з кисломолочного сиру)",
+      "name_en": "Lazy Varenyky (Cottage Cheese Gnocchi)",
+      "dish_category": "Сніданки та десерти",
+      "aliases": ["ліниві вареники", "ледачі вареники"],
+      "default_servings": 3,
+      "yield_factor": 1.05,
+      "ingredients": [
+        {"ingredient_slug": "cottage-cheese-5", "name_uk": "Сир кисломолочний", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 90, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 15, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kotlet-chicken",
+      "name_uk": "Котлети курячі домашні",
+      "name_en": "Homemade Chicken Cutlets",
+      "dish_category": "М'ясні страви",
+      "aliases": ["котлети", "курячі котлети", "котлета куряча"],
+      "default_servings": 5,
+      "yield_factor": 0.80,
+      "ingredients": [
+        {"ingredient_slug": "chicken-breast-raw", "name_uk": "Куряче філе", "gross_weight_g": 500, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "white-bread", "name_uk": "Батон", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "milk-2-0", "name_uk": "Молоко", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія для смаження", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-tefteli",
+      "name_uk": "Тефтелі з рисом у томатному соусі",
+      "name_en": "Meatballs with Rice in Tomato Sauce (Tefteli)",
+      "dish_category": "М'ясні страви",
+      "aliases": ["тефтелі", "тефтельки"],
+      "default_servings": 5,
+      "yield_factor": 0.90,
+      "ingredients": [
+        {"ingredient_slug": "beef-ground-raw", "name_uk": "Фарш яловичий", "gross_weight_g": 500, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "rice-white-raw", "name_uk": "Рис білий", "gross_weight_g": 90, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 80, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "tomato-paste", "name_uk": "Томатна паста", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "canned"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 8, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kruchenyky",
+      "name_uk": "Крученики свинячі з грибами",
+      "name_en": "Ukrainian Kruchenyky (Pork Rolls with Mushrooms)",
+      "dish_category": "М'ясні страви",
+      "aliases": ["крученики", "крученики з грибами"],
+      "default_servings": 4,
+      "yield_factor": 0.80,
+      "ingredients": [
+        {"ingredient_slug": "pork-loin-raw", "name_uk": "Свинина (вирізка)", "gross_weight_g": 500, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "mushrooms-raw", "name_uk": "Печериці свіжі", "gross_weight_g": 250, "edible_portion_factor": 0.95, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sour-cream", "name_uk": "Сметана", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-pechenia",
+      "name_uk": "Печеня по-домашньому (картопля тушкована зі свининою)",
+      "name_en": "Ukrainian Pechenia (Braised Potatoes with Pork)",
+      "dish_category": "Основні страви",
+      "aliases": ["печеня", "жаркое", "тушкована картопля з м'ясом"],
+      "default_servings": 5,
+      "yield_factor": 0.88,
+      "ingredients": [
+        {"ingredient_slug": "pork-shoulder-raw", "name_uk": "Свинина", "gross_weight_g": 450, "edible_portion_factor": 0.95, "state": "raw"},
+        {"ingredient_slug": "potato-raw", "name_uk": "Картопля", "gross_weight_g": 800, "edible_portion_factor": 0.82, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 120, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 120, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 25, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода", "gross_weight_g": 250, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 9, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-vinehret",
+      "name_uk": "Вінегрет класичний",
+      "name_en": "Ukrainian Vinaigrette Salad",
+      "dish_category": "Салати та овочеві страви",
+      "aliases": ["вінегрет", "салат вінегрет"],
+      "default_servings": 5,
+      "yield_factor": 1.0,
+      "ingredients": [
+        {"ingredient_slug": "beet-boiled", "name_uk": "Буряк варений", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "potato-boiled", "name_uk": "Картопля варена", "gross_weight_g": 300, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "carrot-boiled", "name_uk": "Морква варена", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "boiled"},
+        {"ingredient_slug": "sauerkraut", "name_uk": "Капуста квашена", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "fermented"},
+        {"ingredient_slug": "pickled-cucumber", "name_uk": "Огірок солоний", "gross_weight_g": 120, "edible_portion_factor": 1.0, "state": "fermented"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля ріпчаста", "gross_weight_g": 60, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 35, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-braised-cabbage",
+      "name_uk": "Тушкована капуста (з морквою та томатом)",
+      "name_en": "Braised Cabbage with Carrot and Tomato",
+      "dish_category": "Салати та овочеві страви",
+      "aliases": ["тушкована капуста", "капуста тушкована"],
+      "default_servings": 4,
+      "yield_factor": 0.80,
+      "ingredients": [
+        {"ingredient_slug": "cabbage-raw", "name_uk": "Капуста білокачанна", "gross_weight_g": 800, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "carrot-raw", "name_uk": "Морква", "gross_weight_g": 120, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 100, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "tomato-paste", "name_uk": "Томатна паста", "gross_weight_g": 45, "edible_portion_factor": 1.0, "state": "canned"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 30, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-sauerkraut-oil",
+      "name_uk": "Квашена капуста з цибулею та олією",
+      "name_en": "Sauerkraut Salad with Onion and Sunflower Oil",
+      "dish_category": "Салати та овочеві страви",
+      "aliases": ["квашена капуста з олією", "салат з квашеної капусти"],
+      "default_servings": 3,
+      "yield_factor": 1.0,
+      "ingredients": [
+        {"ingredient_slug": "sauerkraut", "name_uk": "Капуста квашена", "gross_weight_g": 400, "edible_portion_factor": 1.0, "state": "fermented"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 50, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 20, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-cheese-casserole",
+      "name_uk": "Сирна запіканка (з родзинками)",
+      "name_en": "Ukrainian Cottage Cheese Casserole",
+      "dish_category": "Сніданки та десерти",
+      "aliases": ["сирна запіканка", "запіканка з сиру", "творожна запіканка"],
+      "default_servings": 4,
+      "yield_factor": 0.88,
+      "ingredients": [
+        {"ingredient_slug": "cottage-cheese-5", "name_uk": "Сир кисломолочний", "gross_weight_g": 500, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйця", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "semolina-raw", "name_uk": "Манна крупа", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sour-cream", "name_uk": "Сметана", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "raisins", "name_uk": "Родзинки", "gross_weight_g": 40, "edible_portion_factor": 1.0, "state": "dried"}
+      ]
+    },
+    {
+      "slug": "ua-dish-pyrizhky-cabbage",
+      "name_uk": "Пиріжки печені з капустою",
+      "name_en": "Baked Ukrainian Pyrizhky with Cabbage",
+      "dish_category": "Випічка",
+      "aliases": ["пиріжки", "пиріжки з капустою"],
+      "default_servings": 8,
+      "yield_factor": 0.86,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "milk-2-0", "name_uk": "Молоко", "gross_weight_g": 180, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйце", "gross_weight_g": 50, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "yeast-dry", "name_uk": "Дріжджі сухі", "gross_weight_g": 7, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 35, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "cabbage-raw", "name_uk": "Капуста", "gross_weight_g": 400, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "onion-raw", "name_uk": "Цибуля", "gross_weight_g": 80, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 15, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 6, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-pampushky-garlic",
+      "name_uk": "Пампушки з часником (до борщу)",
+      "name_en": "Ukrainian Garlic Pampushky",
+      "dish_category": "Випічка",
+      "aliases": ["пампушки", "пампушки з часником"],
+      "default_servings": 8,
+      "yield_factor": 0.87,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 350, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода тепла", "gross_weight_g": 190, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "yeast-dry", "name_uk": "Дріжджі сухі", "gross_weight_g": 7, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "sunflower-oil", "name_uk": "Олія соняшникова", "gross_weight_g": 40, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "garlic-raw", "name_uk": "Часник", "gross_weight_g": 20, "edible_portion_factor": 0.85, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 15, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "salt-table", "name_uk": "Сіль", "gross_weight_g": 7, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-paska",
+      "name_uk": "Паска великодня традиційна (з родзинками)",
+      "name_en": "Traditional Ukrainian Easter Paska",
+      "dish_category": "Випічка",
+      "aliases": ["паска", "великодня паска"],
+      "default_servings": 10,
+      "yield_factor": 0.87,
+      "ingredients": [
+        {"ingredient_slug": "wheat-flour", "name_uk": "Борошно пшеничне", "gross_weight_g": 500, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "milk-3-25", "name_uk": "Молоко 3.25%", "gross_weight_g": 200, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "egg-raw", "name_uk": "Яйця", "gross_weight_g": 150, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "butter-unsalted", "name_uk": "Масло вершкове", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 130, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "raisins", "name_uk": "Родзинки", "gross_weight_g": 100, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "yeast-dry", "name_uk": "Дріжджі сухі", "gross_weight_g": 10, "edible_portion_factor": 1.0, "state": "dried"}
+      ]
+    },
+    {
+      "slug": "ua-dish-uzvar",
+      "name_uk": "Узвар із сухофруктів (з медом)",
+      "name_en": "Ukrainian Uzvar (Dried Fruit Compote)",
+      "dish_category": "Напої",
+      "aliases": ["узвар", "компот із сухофруктів"],
+      "default_servings": 8,
+      "yield_factor": 0.94,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 2000, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "apple-dried", "name_uk": "Яблука сушені", "gross_weight_g": 120, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "pear-dried", "name_uk": "Груші сушені", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "prunes-dried", "name_uk": "Чорнослив", "gross_weight_g": 80, "edible_portion_factor": 1.0, "state": "dried"},
+        {"ingredient_slug": "honey", "name_uk": "Мед бджолиний", "gross_weight_g": 60, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kompot",
+      "name_uk": "Компот домашній (з яблук та вишні)",
+      "name_en": "Homemade Apple & Sour Cherry Compote",
+      "dish_category": "Напої",
+      "aliases": ["компот", "компот з яблук і вишні"],
+      "default_servings": 8,
+      "yield_factor": 0.95,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 2000, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "apple-raw", "name_uk": "Яблука свіжі", "gross_weight_g": 300, "edible_portion_factor": 0.88, "state": "raw"},
+        {"ingredient_slug": "sour-cherry", "name_uk": "Вишня", "gross_weight_g": 200, "edible_portion_factor": 0.90, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 90, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    },
+    {
+      "slug": "ua-dish-kysil",
+      "name_uk": "Кисіль ягідний вишневий",
+      "name_en": "Ukrainian Cherry Kissel",
+      "dish_category": "Напої",
+      "aliases": ["кисіль", "ягідний кисіль", "вишневий кисіль"],
+      "default_servings": 5,
+      "yield_factor": 0.95,
+      "ingredients": [
+        {"ingredient_slug": "water-drinking", "name_uk": "Вода питна", "gross_weight_g": 1000, "edible_portion_factor": 1.0, "state": "raw"},
+        {"ingredient_slug": "sour-cherry", "name_uk": "Вишня", "gross_weight_g": 250, "edible_portion_factor": 0.90, "state": "raw"},
+        {"ingredient_slug": "sugar-white", "name_uk": "Цукор", "gross_weight_g": 70, "edible_portion_factor": 1.0, "state": "ready"},
+        {"ingredient_slug": "starch", "name_uk": "Крохмаль", "gross_weight_g": 45, "edible_portion_factor": 1.0, "state": "ready"}
+      ]
+    }
+  ]
+}

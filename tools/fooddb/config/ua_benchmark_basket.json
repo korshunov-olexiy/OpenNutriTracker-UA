@@ -1,0 +1,33 @@
+{
+  "description": "Independent Ukrainian control queries and staple basket for honest UAFoodDB search & coverage benchmarking",
+  "control_queries": [
+    {"query": "молоко яготин", "category": "dairy_branded", "expected_any": ["молоко", "яготин"]},
+    {"query": "яготинське 2.6", "category": "dairy_branded", "expected_any": ["яготинське", "2.6"]},
+    {"query": "яготинське 2,6%", "category": "dairy_branded", "expected_any": ["яготинське", "2.6"]},
+    {"query": "творог", "category": "dairy_synonym", "expected_any": ["сир кисломолочний", "творог", "cottage"]},
+    {"query": "сир кисломолочний", "category": "dairy_basic", "expected_any": ["сир кисломолочний"]},
+    {"query": "гречка", "category": "grains", "expected_any": ["греч"]},
+    {"query": "гречана каша", "category": "dishes", "expected_any": ["гречана каша", "греч"]},
+    {"query": "куряче філе", "category": "meat", "expected_any": ["куряче філе", "куряча грудка"]},
+    {"query": "буряк варений", "category": "vegetables", "expected_any": ["буряк"]},
+    {"query": "олія олейна", "category": "oils_branded", "expected_any": ["олія", "олейна"]},
+    {"query": "м'ясо", "category": "apostrophe_ascii", "expected_any": ["м'ясо", "свинина", "яловичина"]},
+    {"query": "м’ясо", "category": "apostrophe_unicode", "expected_any": ["м'ясо", "свинина", "яловичина"]},
+    {"query": "борщ", "category": "ua_dishes", "expected_any": ["борщ"]},
+    {"query": "вареники", "category": "ua_dishes", "expected_any": ["вареники"]},
+    {"query": "сирники", "category": "ua_dishes", "expected_any": ["сирники"]},
+    {"query": "деруни", "category": "ua_dishes", "expected_any": ["деруни"]},
+    {"query": "голубці", "category": "ua_dishes", "expected_any": ["голубці"]},
+    {"query": "банош", "category": "ua_dishes", "expected_any": ["банош"]},
+    {"query": "узвар", "category": "ua_dishes", "expected_any": ["узвар"]},
+    {"query": "яйце варене", "category": "eggs", "expected_any": ["яйц"]},
+    {"query": "вівсянка", "category": "grains", "expected_any": ["вівсян"]},
+    {"query": "картопля", "category": "vegetables", "expected_any": ["картопл"]},
+    {"query": "яблуко", "category": "fruits", "expected_any": ["яблук"]},
+    {"query": "сметана", "category": "dairy_basic", "expected_any": ["сметан"]},
+    {"query": "хліб житній", "category": "bakery", "expected_any": ["хліб"]},
+    {"query": "лосось", "category": "fish", "expected_any": ["лосос"]},
+    {"query": "кефір", "category": "dairy_basic", "expected_any": ["кефір"]},
+    {"query": "сало", "category": "ua_staple", "expected_any": ["сало", "шпик"]}
+  ]
+}

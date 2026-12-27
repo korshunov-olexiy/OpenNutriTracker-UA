@@ -77,3 +77,20 @@ tool/verify_openai_key.dart
 
 # Fastlane / Bundler — local gem install path (bundle config set path vendor/bundle)
 ios/vendor/
+
+# OpenNutriTracker UA — local caches, Python ETL artifacts, signing keys
+.cache/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+tools/fooddb/.venv/
+tools/fooddb/data/raw/
+tools/fooddb/data/cache/
+tools/fooddb/out/
+*.jks
+*.keystore
+android/key.properties
+*.private.pem
+*.private.key
+!pubspec.lock
+!tools/fooddb/requirements.lock

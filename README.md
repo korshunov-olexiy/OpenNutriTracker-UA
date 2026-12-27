@@ -1,4 +1,13 @@
 <p align="center">
+  <b>OpenNutriTracker UA</b> — Українська автономна адаптація <a href="https://github.com/simonoppowa/OpenNutriTracker">OpenNutriTracker</a> (GPL-3.0)<br />
+  Локальний каталог українських продуктів <b>UAFoodDB</b> (SQLite + FTS5), українські страви, офлайн-пошук та сканування штрихкодів, точний розрахунок БЖВ, адаптація під Google Pixel Fold та Garmin Venu 3 (Health Connect).
+</p>
+
+> **Upstream attribution**: Based on [OpenNutriTracker](https://github.com/simonoppowa/OpenNutriTracker) (`v2.7.0`, GPL-3.0) by Simon Oppowa and contributors. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/FEATURE_AUDIT.md](docs/FEATURE_AUDIT.md), [docs/DATA_LICENSING.md](docs/DATA_LICENSING.md), [docs/BUILD.md](docs/BUILD.md), and [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+---
+
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/icon/ont_banner_top_light.png">
     <img alt="OpenNutriTracker" src="assets/icon/ont_banner_top.png" width="420" />

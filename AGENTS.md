@@ -6,6 +6,8 @@ Guidance for AI coding agents working in this repository. This is the **canonica
 
 OpenNutriTracker is a Flutter mobile app (iOS/Android) for nutritional tracking. It uses Open Food Facts and a multi-source Supabase food backend (USDA FoodData Central, German BLS, and more — see the [OpenNutriTracker-Backend](https://github.com/simonoppowa/OpenNutriTracker-Backend) repo) as food databases, with all user data stored locally in an AES-encrypted Hive database.
 
+**OpenNutriTracker UA Adaptation**: Adds an offline-first Ukrainian local SQLite + FTS5 catalog (`UAFoodDB`, ETL in `tools/fooddb/`), Ukrainian dishes, deterministic nutrition calculator, signed catalog updates, Pixel Fold adaptive UI, and Garmin Venu 3 / Health Connect verification. Track progress in `docs/PROJECT_STATUS.md`, `docs/FEATURE_AUDIT.md`, `docs/DATABASE_SCHEMA.md`, and `docs/DECISIONS.md`. Keep `AGENTS.md` under 32 KiB.
+
 Flutter version: **3.44.6** (managed via FVM; see `.fvmrc`)
 
 ## Code Review Rules

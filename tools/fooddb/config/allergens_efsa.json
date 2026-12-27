@@ -1,0 +1,19 @@
+{
+  "description": "EU Regulation 1169/2011 & Ukrainian food labeling mandatory allergens taxonomy (14 groups)",
+  "allergens": [
+    {"code": "gluten", "name_uk": "Злаки, що містять глютен", "name_en": "Cereals containing gluten"},
+    {"code": "crustaceans", "name_uk": "Ракоподібні", "name_en": "Crustaceans"},
+    {"code": "eggs", "name_uk": "Яйця", "name_en": "Eggs"},
+    {"code": "fish", "name_uk": "Риба", "name_en": "Fish"},
+    {"code": "peanuts", "name_uk": "Арахіс", "name_en": "Peanuts"},
+    {"code": "soybeans", "name_uk": "Соєві боби", "name_en": "Soybeans"},
+    {"code": "milk", "name_uk": "Молоко та молочні продукти (лактоза)", "name_en": "Milk and dairy (lactose)"},
+    {"code": "tree_nuts", "name_uk": "Горіхи", "name_en": "Tree nuts"},
+    {"code": "celery", "name_uk": "Селера", "name_en": "Celery"},
+    {"code": "mustard", "name_uk": "Гірчиця", "name_en": "Mustard"},
+    {"code": "sesame", "name_uk": "Насіння кунжуту", "name_en": "Sesame seeds"},
+    {"code": "sulphites", "name_uk": "Діоксид сірки та сульфіти", "name_en": "Sulphur dioxide and sulphites"},
+    {"code": "lupin", "name_uk": "Люпин", "name_en": "Lupin"},
+    {"code": "molluscs", "name_uk": "Молюски", "name_en": "Molluscs"}
+  ]
+}
