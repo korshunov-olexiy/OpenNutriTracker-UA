@@ -16,13 +16,14 @@ import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart'
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/toggle_favourite_meal_usecase.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dart';
 import 'package:opennutritracker/core/utils/id_generator.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/tracked_day_lock.dart';
 import 'package:opennutritracker/features/add_meal/data/repository/products_repository.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
 import 'package:opennutritracker/features/meal_detail/util/hydrate_off_meal.dart';
 import 'package:opennutritracker/features/meal_detail/util/meal_quantity_converter.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 
 part 'meal_detail_event.dart';
 
@@ -102,7 +103,6 @@ class MealDetailBloc extends Bloc<MealDetailEvent, MealDetailState> {
         );
       } catch (e) {
         log.severe('Error calculating kcal: $e');
-        Sentry.captureException(e);
       }
     });
 
@@ -127,7 +127,6 @@ class MealDetailBloc extends Bloc<MealDetailEvent, MealDetailState> {
         }
       } catch (e) {
         log.severe('Error loading daily totals: $e');
-        Sentry.captureException(e);
       }
     });
 
@@ -135,9 +134,12 @@ class MealDetailBloc extends Bloc<MealDetailEvent, MealDetailState> {
       final meal = event.meal;
       final code = meal.code;
       if (meal.source != MealSourceEntity.off ||
+          meal.backendSource == 'uafooddb' ||
           meal.detailed ||
           code == null ||
-          code.isEmpty) {
+          code.isEmpty ||
+          (locator.isRegistered<UAOfflineModeController>() &&
+              locator<UAOfflineModeController>().isOfflineOnly)) {
         return;
       }
 
@@ -223,6 +225,12 @@ class MealDetailBloc extends Bloc<MealDetailEvent, MealDetailState> {
   Future<void> _refreshCacheForSelectedMeal(MealEntity meal) async {
     final code = meal.code;
     if (code == null || code.isEmpty) return;
+
+    if (meal.backendSource == 'uafooddb' ||
+        (locator.isRegistered<UAOfflineModeController>() &&
+            locator<UAOfflineModeController>().isOfflineOnly)) {
+      return;
+    }
 
     if (meal.source != MealSourceEntity.off) {
       await _remoteSearchCacheDataSource.touch(code);

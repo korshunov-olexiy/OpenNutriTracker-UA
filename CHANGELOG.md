@@ -5,6 +5,11 @@ Upstream OpenNutriTracker history is preserved in Git (`upstream/main` up to `v2
 
 ## [Unreleased]
 
+### Security & Privacy Hardening
+- **Complete Removal of Trackers & Error Reporting**: Removed `sentry_flutter` SDK (Dart & native Android), `sentry_config.dart`, `Env.sentryDns`, all `Sentry.*` calls, onboarding anonymous-data opt-in checkbox, Settings crash-report toggle, and `mailto:` error-reporting dialog.
+- **Background Network Elimination**: Removed startup/resume Google Play Billing polling (`TipJarCubit`), disabled Supabase `autoRefreshToken`, and blocked background Open Food Facts hydration/refresh for UAFoodDB products and Offline-Only mode in `MealDetailBloc`.
+- **Android & Logcat Hardening**: Added `android:usesCleartextTraffic="false"` and `network_security_config.xml` (HTTPS + system CAs only), disabled `LoggerConfig` output in release builds (`Level.OFF`) to prevent health/search leaks into Android `logcat`, and added an automated zero-tracker & hardening gate in `.github/workflows/ua-security.yml`.
+
 ### Added
 - **Baseline & CI**: Forked upstream `v2.7.0` (`5048a9b5`), added GitHub Actions workflows (`ua-flutter-ci.yml`, `ua-android-apk.yml`, `ua-fooddb-ci.yml`, `ua-catalog-build.yml`, `ua-security.yml`), comprehensive architecture/licensing/schema docs in `docs/`, and Termux helper scripts in `scripts/`.
 - **UAFoodDB Python ETL (`tools/fooddb/`)**: Normalized 28-table/view SQLite 3 + FTS5 schema (`unicode61 remove_diacritics 0`), Ukrainian text/apostrophe/decimal/synonym normalization, GTIN checksum & store weighted-barcode validation, USDA FoodData Central (CC0-1.0), Open Food Facts Ukraine Parquet extractor (ODbL-1.0), German BLS 4.0 adapter, local-only Ukrainian supermarket parsers (`silpo`, `atb`, `varus`, `fora`, `auchan`, strictly blocked from `public` builds), 33 deterministic Ukrainian dishes calculated from USDA CC0 ingredients, deduplication & source conflict tracking, JSON/Markdown quality reports, and latency/Top-5 benchmark suite.

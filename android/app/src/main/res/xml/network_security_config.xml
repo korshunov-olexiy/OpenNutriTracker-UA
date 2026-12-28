@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  OpenNutriTracker UA Android Network Security Config.
+  Disallows cleartext (non-HTTPS) internet traffic and trusts only system CAs
+  in release builds so third-party MITM certificates cannot intercept requests.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

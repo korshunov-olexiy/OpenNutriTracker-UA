@@ -212,14 +212,11 @@ Future<void> initLocator() async {
     ),
   );
 
-  // Backend
+  // Backend (autoRefreshToken disabled so zero background auth polling occurs)
   await Supabase.initialize(
     url: Env.supabaseProjectUrl,
     publishableKey: Env.supabaseProjectAnonKey,
-    // In debug builds supabase_flutter attaches its own printer to the
-    // shared root log stream (hierarchical logging is off), duplicating
-    // every app log line in a second format. LoggerConfig already prints
-    // everything — including supabase records — once.
+    authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
     debug: false,
   );
   locator.registerLazySingleton<SupabaseClient>(() => Supabase.instance.client);

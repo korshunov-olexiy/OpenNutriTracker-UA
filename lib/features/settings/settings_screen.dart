@@ -43,9 +43,7 @@ import 'package:opennutritracker/features/settings/presentation/widgets/ai_assis
 import 'package:opennutritracker/generated/l10n.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:opennutritracker/core/utils/safe_url_launcher.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/diary_day_boundary_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_adjustment_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/kcal_goal_info_screen.dart';
@@ -683,12 +681,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const SourcesScreen()),
                     ),
-                  ),
-                  SettingsTile(
-                    palette: palette,
-                    icon: Icons.bug_report_rounded,
-                    title: S.of(context).settingsReportErrorLabel,
-                    onTap: () => _showReportErrorDialog(context),
                   ),
                   SettingsTile(
                     palette: palette,
@@ -1407,108 +1399,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  void _showReportErrorDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(S.of(context).settingsReportErrorLabel),
-          content: Text(S.of(context).reportErrorDialogText),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () async {
-                _reportError(context);
-                Navigator.of(context).pop();
-              },
-              child: Text(S.of(context).dialogOKLabel),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Future<void> _reportError(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    final errorText = S.of(context).errorOpeningEmail;
-
-    // Cannot open email app: show error snackbar.
-    if (await tryLaunchExternalUrl(
-      "mailto:${AppConst.reportErrorEmail}?subject=Report_Error",
-      mode: LaunchMode.platformDefault,
-    )) {
-      return;
-    }
-    messenger.showSnackBar(SnackBar(content: Text(errorText)));
-  }
-
   void _showPrivacyDialog(
     BuildContext context,
     bool hasAcceptedAnonymousData, {
     required bool isDemoData,
   }) async {
-    // Crash reporting is not meaningful on synthetic demo data and would
-    // still attach release diagnostics to a session that holds no real
-    // user profile — keep the control off and locked while isDemoData.
-    bool switchActive = isDemoData ? false : hasAcceptedAnonymousData;
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: Text(S.of(context).settingsPrivacySettings),
-          content: StatefulBuilder(
-            builder:
-                (
-                  BuildContext context,
-                  void Function(void Function()) setState,
-                ) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(S.of(context).sendCrashReports),
-                        value: switchActive,
-                        onChanged: isDemoData
-                            ? null
-                            : (bool value) {
-                                setState(() {
-                                  switchActive = value;
-                                });
-                              },
-                      ),
-                      if (isDemoData) ...[
-                        const SizedBox(height: 8),
-                        Text(
-                          S.of(context).settingsDemoPrivacyNote,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ],
-                  );
-                },
+          content: const Text(
+            'У цій збірці OpenNutriTracker UA повністю видалено всі трекери, '
+            'аналітику та автоматичну відправку звітів про помилки (Sentry видалено з коду й APK). '
+            'Ваші дані зберігаються лише локально на пристрої у зашифрованій базі.',
           ),
           actions: [
             TextButton(
               onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () async {
-                final accepted = isDemoData ? false : switchActive;
-                await _settingsBloc.setHasAcceptedAnonymousData(accepted);
-                if (!accepted) Sentry.close();
-                _settingsBloc.add(LoadSettingsEvent());
-                if (!context.mounted) return;
                 Navigator.of(context).pop();
               },
               child: Text(S.of(context).dialogOKLabel),

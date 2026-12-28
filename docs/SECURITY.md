@@ -13,6 +13,9 @@
 | **Malformed JSON / Payloads** | Schema validation and defensive parsing in both Python ETL and Dart backup/manifest readers. |
 | **Secret Leakage** | `.env`, keystores (`*.jks`, `*.keystore`), `key.properties`, and private Ed25519 keys are gitignored; CI workflows never print secrets and run automated secret-pattern checks. |
 | **Android Exported Surface** | Only `MainActivity` (launcher + Health Connect rationale) and `ViewPermissionUsageActivity` (protected by `START_VIEW_PERMISSION_USAGE`) are exported. Notification receivers and widget receiver are `exported="false"`. |
+| **Cleartext Traffic / MITM** | `android:usesCleartextTraffic="false"` and `android/app/src/main/res/xml/network_security_config.xml` (`cleartextTrafficPermitted="false"`, system CAs only) prevent cleartext HTTP traffic and untrusted user MITM CAs in release builds. |
+| **Trackers & Crash Telemetry** | `sentry_flutter` and all crash/error reporting flows are completely removed; enforced on every push by `UA Security Checks` CI. Release builds disable `logcat` output (`LoggerConfig`) to prevent personal health/search data leakage. |
+| **Background Network Hygiene** | Disabled startup Google Play Billing polling (`TipJarCubit.start`/`watchAppResumes`), disabled Supabase `autoRefreshToken`, and guarded `MealDetailBloc` against background OFF fetches for UAFoodDB items or Offline-Only mode. |
 
 ## 2. APK Release Signing Policy
 

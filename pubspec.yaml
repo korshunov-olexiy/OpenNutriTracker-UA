@@ -86,7 +86,6 @@ dependencies:
   hive_ce: ^2.20.2
   hive_ce_flutter: ^2.4.0
 
-  sentry_flutter: ^9.30.0
   synchronized: ^3.4.2
 
   supabase_flutter: ^2.17.2

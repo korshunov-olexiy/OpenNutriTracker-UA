@@ -57,6 +57,48 @@ jobs:
           print("Secret & keystore scan: CLEAN")
           '
 
+      - name: Enforce zero trackers, zero crash reporters, and Android security hardening
+        run: |
+          python3 -c '
+          import pathlib, re, sys
+
+          forbidden_deps = [
+              "sentry_flutter", "sentry_dart_plugin", "firebase_analytics",
+              "firebase_crashlytics", "firebase_performance", "mixpanel_flutter",
+              "amplitude_flutter", "appsflyer_sdk", "adjust_sdk", "google_mobile_ads",
+              "facebook_app_events", "onesignal_flutter", "bugsnag_flutter",
+              "datadog_flutter_plugin", "posthog_flutter", "matomo_tracker",
+          ]
+          pubspec = pathlib.Path("pubspec.yaml").read_text(encoding="utf-8")
+          found_deps = [d for d in forbidden_deps if re.search(rf"^\s*{re.escape(d)}\s*:", pubspec, re.M)]
+          if found_deps:
+              print("FORBIDDEN TRACKER/CRASH SDKs IN pubspec.yaml:", found_deps)
+              sys.exit(1)
+
+          code_re = re.compile(r"package:sentry_flutter|SentryFlutter\.init|Sentry\.captureException|Sentry\.addBreadcrumb|FirebaseCrashlytics|FirebaseAnalytics")
+          bad_code = []
+          for p in pathlib.Path("lib").rglob("*.dart"):
+              txt = p.read_text(encoding="utf-8", errors="ignore")
+              if code_re.search(txt):
+                  bad_code.append(str(p))
+          if bad_code:
+              print("FORBIDDEN TRACKER/ERROR-REPORTING CODE IN lib/:", bad_code)
+              sys.exit(1)
+
+          manifest = pathlib.Path("android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+          for req in [
+              "android:allowBackup=\"false\"",
+              "android:fullBackupContent=\"false\"",
+              "android:usesCleartextTraffic=\"false\"",
+              "android:networkSecurityConfig=\"@xml/network_security_config\"",
+          ]:
+              if req not in manifest:
+                  print("MISSING ANDROID SECURITY HARDENING ATTRIBUTE:", req)
+                  sys.exit(1)
+          assert pathlib.Path("android/app/src/main/res/xml/network_security_config.xml").exists()
+          print("Zero-tracker & Android hardening scan: CLEAN")
+          '
+
       - name: Run UAFoodDB licensing and security pytest suite
         run: |
           python -m pip install -r tools/fooddb/requirements.lock setuptools pytest

@@ -532,7 +532,6 @@ void main() {
     );
     for (final row in [
       l10nEn.settingsPrivacySettings,
-      l10nEn.settingsReportErrorLabel,
       l10nEn.settingAboutLabel,
     ]) {
       expect(
@@ -540,6 +539,13 @@ void main() {
         findsOneWidget,
       );
     }
+    expect(
+      find.descendant(
+        of: group,
+        matching: find.text(l10nEn.settingsReportErrorLabel),
+      ),
+      findsNothing,
+    );
     expect(
       tester.getTopLeft(support).dy,
       lessThan(tester.getTopLeft(find.text(l10nEn.settingsPrivacySettings)).dy),
@@ -552,7 +558,7 @@ void main() {
     );
     expect(chevronIn(support), findsOneWidget);
     // The rest of About is unchanged: no chevrons there.
-    expect(chevronIn(find.text(l10nEn.settingsReportErrorLabel)), findsNothing);
+    expect(chevronIn(find.text(l10nEn.settingAboutLabel)), findsNothing);
 
     await tester.tap(support);
     await tester.pumpAndSettle();

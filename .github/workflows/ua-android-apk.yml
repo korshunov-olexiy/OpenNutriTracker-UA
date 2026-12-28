@@ -69,7 +69,6 @@ jobs:
       - name: Generate stub .env for CI
         uses: ./.github/actions/write-env-file
         with:
-          sentry_dns: https://stub@sentry.io/0
           supabase_project_url: https://stub.supabase.co
           supabase_project_anon_key: ci-stub
 
