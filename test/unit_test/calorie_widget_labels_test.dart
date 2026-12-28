@@ -42,11 +42,11 @@ void main() {
 
   test('reuses the app\'s existing Calories string, so it is translated', () {
     final labels = CalorieWidgetLabels.of(
-      lookupS(const Locale('de')),
+      lookupS(const Locale('uk')),
       snapshot,
     );
 
-    expect(labels.title, lookupS(const Locale('de')).trendsCaloriesLabel);
+    expect(labels.title, lookupS(const Locale('uk')).trendsCaloriesLabel);
     expect(labels.title, isNot('Calories'));
   });
 
@@ -55,7 +55,7 @@ void main() {
 
     final labels = CalorieWidgetLabels.forAppLocale(snapshot);
 
-    expect(labels.title, lookupS(const Locale('de')).trendsCaloriesLabel);
+    expect(labels.title, lookupS(const Locale('uk')).trendsCaloriesLabel);
   });
 
   test('falls back to English for a language the app does not ship', () {

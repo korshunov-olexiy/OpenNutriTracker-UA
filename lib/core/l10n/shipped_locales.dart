@@ -23,16 +23,6 @@
 /// Keep this file free of imports: `tool/check_locales.dart` runs outside
 /// Flutter and reads the map directly.
 const shippedLocales = <String, String>{
-  'en': 'English',
-  'de': 'Deutsch',
-  'tr': 'Türkçe',
-  'cs': 'Čeština',
-  'it': 'Italiano',
   'uk': 'Українська',
-  'zh': '中文',
-  'pl': 'Polski',
-  'sk': 'Slovenčina',
-  'hu': 'Magyar',
-  'es': 'Español',
-  'ru': 'Русский',
+  'en': 'English',
 };

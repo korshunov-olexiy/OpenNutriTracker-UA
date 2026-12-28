@@ -79,7 +79,7 @@ void main() {
     offsetMinutes: 0,
     now: DateTime(2026, 9, 23, 13, 0),
   );
-  final german = CalorieWidgetLabels.of(lookupS(const Locale('de')), snapshot);
+  final german = CalorieWidgetLabels.of(lookupS(const Locale('uk')), snapshot);
 
   const snapshotKey = CalorieWidgetSnapshot.storageKey;
   const labelsKey = CalorieWidgetLabels.storageKey;
@@ -272,7 +272,7 @@ void main() {
 
       await store.write(snapshot, german);
       await store.clear();
-      await store.relabel(lookupS(const Locale('de')));
+      await store.relabel(lookupS(const Locale('uk')));
 
       expect(groups, {CalorieWidgetSnapshot.developAppGroupId});
     });
@@ -299,7 +299,7 @@ void main() {
       await store.write(snapshot, english);
       calls.clear();
 
-      await store.relabel(lookupS(const Locale('de')));
+      await store.relabel(lookupS(const Locale('uk')));
 
       expect(stored, {
         labelsKey: german.encodeLanguage(),
@@ -313,7 +313,7 @@ void main() {
       await store.write(snapshot, english);
       await store.clear();
 
-      await store.relabel(lookupS(const Locale('de')));
+      await store.relabel(lookupS(const Locale('uk')));
 
       expect(stored, {labelsKey: german.encodeLanguage()});
     });
@@ -326,7 +326,7 @@ void main() {
       );
       expect(store.relabelled, isEmpty, reason: 'start-up leaves it to Home');
 
-      provider.updateLocale(const Locale('de'));
+      provider.updateLocale(const Locale('uk'));
       await pumpEventQueue();
 
       expect(store.relabelled.single.trendsCaloriesLabel, german.title);
@@ -340,7 +340,7 @@ void main() {
       await pumpEventQueue();
       expect(store.relabelled, hasLength(1));
 
-      provider.updateLocale(const Locale('de'));
+      provider.updateLocale(const Locale('uk'));
       await pumpEventQueue();
       provider.systemLocalesChanged();
       await pumpEventQueue();
@@ -356,7 +356,7 @@ void main() {
       // labels a wipe kept into a language changed while the app was shut.
       final store = _RecordingStore();
       LocaleProvider(
-        locale: const Locale('de'),
+        locale: const Locale('uk'),
         calorieWidgetStore: store,
         relabelCalorieWidget: true,
       );
@@ -371,10 +371,10 @@ void main() {
         calorieWidgetStore: _RecordingStore(fails: true),
       );
 
-      provider.updateLocale(const Locale('de'));
+      provider.updateLocale(const Locale('uk'));
       await pumpEventQueue();
 
-      expect(provider.locale, const Locale('de'));
+      expect(provider.locale, const Locale('uk'));
       expect(AppLocale.localeName, 'de');
     });
   });

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
-import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/l10n/shipped_locales.dart';
 import 'package:opennutritracker/core/presentation/sources_screen.dart';
 import 'package:opennutritracker/core/presentation/widgets/app_banner_version.dart';
@@ -17,7 +16,6 @@ import 'package:opennutritracker/core/utils/app_locale_service.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/utils/app_locale_sync.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
-import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/daily_reminder_scheduler.dart';
 import 'package:opennutritracker/core/utils/notification_service.dart';
@@ -30,7 +28,6 @@ import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dar
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/export_import_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/import_custom_food_data_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/food_sources_screen.dart';
@@ -51,7 +48,6 @@ import 'package:opennutritracker/features/settings/presentation/widgets/macro_sp
 import 'package:opennutritracker/features/settings/presentation/widgets/nutrient_goals_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/per_meal_kcal_share_dialog.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/settings_rows.dart';
-import 'package:opennutritracker/features/settings/presentation/support/support_screen.dart';
 
 /// What the settings route was opened *for*.
 ///
@@ -90,7 +86,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late HomeBloc _homeBloc;
   late DiaryBloc _diaryBloc;
   late CalendarDayBloc _calendarDayBloc;
-  late TrendsBloc _trendsBloc;
   late AiCredentialStorage _aiCredentials;
   late AiEndpointProbeRunner _aiProbeRunner;
 
@@ -123,7 +118,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _homeBloc = locator<HomeBloc>();
     _diaryBloc = locator<DiaryBloc>();
     _calendarDayBloc = locator<CalendarDayBloc>();
-    _trendsBloc = locator<TrendsBloc>();
     super.initState();
     _refreshAiAssistState();
     // SettingsBloc is registered as a singleton so the previous
@@ -241,63 +235,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 palette: palette,
                 tiles: [
                   SettingsTile(
-                    identifier: 'settings-food-units',
+                    identifier: 'settings-metric-units-info',
                     palette: palette,
-                    icon: Icons.kitchen_rounded,
-                    title: S.of(context).settingsFoodUnitsLabel,
-                    subtitle: state.usesImperialFoodUnits
-                        ? S.of(context).settingsFoodUnitsImperial
-                        : S.of(context).settingsFoodUnitsMetric,
-                    onTap: () => _showFoodUnitsDialog(
-                      context,
-                      state.usesImperialFoodUnits,
-                    ),
+                    icon: Icons.straighten_rounded,
+                    title: 'Система одиниць (Україна)',
+                    subtitle: 'Метрична: г, мл, см, кг, ккал',
+                    onTap: () {},
                   ),
-                  SettingsTile(
-                    identifier: 'settings-height-units',
-                    palette: palette,
-                    icon: Icons.height_rounded,
-                    title: S.of(context).settingsHeightUnitsLabel,
-                    subtitle: state.usesImperialHeightUnits
-                        ? S.of(context).settingsHeightUnitsImperial
-                        : S.of(context).settingsHeightUnitsMetric,
-                    onTap: () => _showHeightUnitsDialog(
-                      context,
-                      state.usesImperialHeightUnits,
-                    ),
-                  ),
-                  SettingsTile(
-                    identifier: 'settings-body-weight-unit',
-                    palette: palette,
-                    icon: Icons.monitor_weight_rounded,
-                    title: S.of(context).settingsBodyWeightUnitLabel,
-                    subtitle: state.bodyWeightUnit.getLabel(context),
-                    onTap: () => _showBodyWeightUnitDialog(
-                      context,
-                      state.bodyWeightUnit,
-                    ),
-                  ),
-                  SettingsTile(
-                    identifier: 'settings-energy-unit',
-                    palette: palette,
-                    icon: Icons.local_fire_department_rounded,
-                    title: S.of(context).settingsEnergyUnitLabel,
-                    subtitle: state.usesKilojoules
-                        ? S.of(context).energyUnitKjLabel
-                        : S.of(context).energyUnitKcalLabel,
-                    onTap: () =>
-                        _showEnergyUnitDialog(context, state.usesKilojoules),
-                  ),
-                  // #1126: opt out of the serving-first default so the
-                  // meal-detail dropdown lands on the food unit (g, oz,
-                  // ml, fl oz) straight away. Sits after Energy unit in
-                  // the Units & Energy group since it steers the same
-                  // meal-detail dropdown. Off preserves the pre-existing
-                  // behaviour — serving wins whenever the food has one.
                   _SettingsSwitchTile(
                     identifier: 'settings-default-raw-food-units',
                     palette: palette,
-                    icon: Icons.straighten_rounded,
+                    icon: Icons.kitchen_rounded,
                     title: S.of(context).settingsDefaultToRawFoodUnitsLabel,
                     subtitle: S
                         .of(context)
@@ -648,17 +596,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 palette: palette,
                 tiles: [
                   SettingsTile(
-                    identifier: 'settings-support',
-                    palette: palette,
-                    icon: Icons.favorite_rounded,
-                    title: S.of(context).settingsSupportLabel,
-                    subtitle: S.of(context).settingsSupportSubtitle,
-                    showChevron: true,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const SupportScreen()),
-                    ),
-                  ),
-                  SettingsTile(
                     palette: palette,
                     icon: Icons.policy_rounded,
                     title: S.of(context).settingsPrivacySettings,
@@ -765,275 +702,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
       locale: locale,
     );
     _settingsBloc.add(LoadSettingsEvent());
-  }
-
-  void _showFoodUnitsDialog(
-    BuildContext context,
-    bool currentUsesImperial,
-  ) async {
-    bool selectedUsesImperial = currentUsesImperial;
-    final shouldUpdate = await showDialog<bool?>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          title: Text(S.of(context).settingsFoodUnitsLabel),
-          content: StatefulBuilder(
-            builder:
-                (
-                  BuildContext context,
-                  void Function(void Function()) setState,
-                ) {
-                  return RadioGroup<bool>(
-                    groupValue: selectedUsesImperial,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedUsesImperial = value ?? false;
-                      });
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RadioListTile<bool>(
-                          title: Text(S.of(context).settingsFoodUnitsMetric),
-                          value: false,
-                        ),
-                        RadioListTile<bool>(
-                          title: Text(S.of(context).settingsFoodUnitsImperial),
-                          value: true,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(S.of(context).dialogOKLabel),
-            ),
-          ],
-        );
-      },
-    );
-    if (shouldUpdate == true) {
-      _settingsBloc.setUsesImperialFoodUnits(selectedUsesImperial);
-      _settingsBloc.add(LoadSettingsEvent());
-      _homeBloc.add(LoadItemsEvent());
-      // Profile's water goal and the Trends water card follow the food
-      // unit too, and both keep their loaded state (#1306).
-      _profileBloc.add(LoadProfileEvent());
-      reloadDiaryAndTrends();
-    }
-  }
-
-  void _showHeightUnitsDialog(
-    BuildContext context,
-    bool currentUsesImperial,
-  ) async {
-    bool selectedUsesImperial = currentUsesImperial;
-    final shouldUpdate = await showDialog<bool?>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          title: Text(S.of(context).settingsHeightUnitsLabel),
-          content: StatefulBuilder(
-            builder:
-                (
-                  BuildContext context,
-                  void Function(void Function()) setState,
-                ) {
-                  return RadioGroup<bool>(
-                    groupValue: selectedUsesImperial,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedUsesImperial = value ?? false;
-                      });
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RadioListTile<bool>(
-                          title: Text(S.of(context).settingsHeightUnitsMetric),
-                          value: false,
-                        ),
-                        RadioListTile<bool>(
-                          title: Text(
-                            S.of(context).settingsHeightUnitsImperial,
-                          ),
-                          value: true,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(S.of(context).dialogOKLabel),
-            ),
-          ],
-        );
-      },
-    );
-    if (shouldUpdate == true) {
-      _settingsBloc.setUsesImperialHeightUnits(selectedUsesImperial);
-      _settingsBloc.add(LoadSettingsEvent());
-      _profileBloc.add(LoadProfileEvent());
-    }
-  }
-
-  void _showBodyWeightUnitDialog(
-    BuildContext context,
-    BodyWeightUnit currentUnit,
-  ) async {
-    BodyWeightUnit selectedUnit = currentUnit;
-    final shouldUpdate = await showDialog<bool?>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          title: Text(S.of(context).settingsBodyWeightUnitLabel),
-          content: StatefulBuilder(
-            builder:
-                (
-                  BuildContext context,
-                  void Function(void Function()) setState,
-                ) {
-                  return RadioGroup<BodyWeightUnit>(
-                    groupValue: selectedUnit,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedUnit = value ?? BodyWeightUnit.kg;
-                      });
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RadioListTile<BodyWeightUnit>(
-                          title: Text(S.of(context).kgLabel),
-                          value: BodyWeightUnit.kg,
-                        ),
-                        RadioListTile<BodyWeightUnit>(
-                          title: Text(S.of(context).lbsLabel),
-                          value: BodyWeightUnit.lb,
-                        ),
-                        RadioListTile<BodyWeightUnit>(
-                          title: Text(S.of(context).stLabel),
-                          value: BodyWeightUnit.st,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(S.of(context).dialogOKLabel),
-            ),
-          ],
-        );
-      },
-    );
-    if (shouldUpdate == true) {
-      _settingsBloc.setBodyWeightUnit(selectedUnit);
-      _settingsBloc.add(LoadSettingsEvent());
-      // Body weight shows on the profile card, the home weight chip, and the
-      // Trends weight chart, so all three need to re-read the new unit. Keep
-      // the Trends range the user had picked rather than snapping back to the
-      // default.
-      _profileBloc.add(LoadProfileEvent());
-      _homeBloc.add(const LoadItemsEvent());
-      final trendsState = _trendsBloc.state;
-      _trendsBloc.add(
-        LoadTrendsEvent(
-          rangeDays: trendsState is TrendsLoaded ? trendsState.rangeDays : 7,
-        ),
-      );
-    }
-  }
-
-  // #177: Pick between kilocalories (default) and kilojoules for the
-  // energy display unit. Internal storage stays in kcal; this only
-  // toggles how energy is rendered everywhere it appears.
-  void _showEnergyUnitDialog(
-    BuildContext context,
-    bool currentUsesKilojoules,
-  ) async {
-    bool selectedUsesKilojoules = currentUsesKilojoules;
-    final shouldUpdate = await showDialog<bool?>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          contentPadding: EdgeInsets.zero,
-          title: Text(S.of(context).settingsEnergyUnitLabel),
-          content: StatefulBuilder(
-            builder:
-                (
-                  BuildContext context,
-                  void Function(void Function()) setState,
-                ) {
-                  return RadioGroup<bool>(
-                    groupValue: selectedUsesKilojoules,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedUsesKilojoules = value ?? false;
-                      });
-                    },
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        RadioListTile<bool>(
-                          title: Text(S.of(context).energyUnitKcalLabel),
-                          value: false,
-                        ),
-                        RadioListTile<bool>(
-                          title: Text(S.of(context).energyUnitKjLabel),
-                          value: true,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-          ),
-          actions: <Widget>[
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(S.of(context).dialogCancelLabel),
-            ),
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(S.of(context).dialogOKLabel),
-            ),
-          ],
-        );
-      },
-    );
-    if (shouldUpdate == true) {
-      _settingsBloc.setUsesKilojoules(selectedUsesKilojoules);
-      _settingsBloc.add(LoadSettingsEvent());
-      if (context.mounted) {
-        Provider.of<EnergyUnitProvider>(
-          context,
-          listen: false,
-        ).updateUsesKilojoules(selectedUsesKilojoules);
-      }
-    }
   }
 
   void _showKcalAdjustmentDialog(BuildContext context) {

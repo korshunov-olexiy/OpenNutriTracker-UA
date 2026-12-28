@@ -224,23 +224,15 @@ void main() {
     setUp(() => launcher = _RecordingLauncher()..install());
     tearDown(_RecordingLauncher.remove);
 
-    testWidgets('a German device opens the German document', (tester) async {
-      await tapPolicyLink(tester, const Locale('de'));
-
-      expect(launcher.launched, [URLConst.privacyPolicyURLDe]);
-    });
-
     testWidgets('an English device opens the English document', (tester) async {
       await tapPolicyLink(tester, const Locale('en'));
 
       expect(launcher.launched, [URLConst.privacyPolicyURLEn]);
     });
 
-    testWidgets('a locale with no document of its own gets English',
+    testWidgets('a Ukrainian device falls back to the English policy document',
         (tester) async {
-      // Czech ships as an app language but has no policy document, and
-      // sending that reader to the German one would be worse than English.
-      await tapPolicyLink(tester, const Locale('cs'));
+      await tapPolicyLink(tester, const Locale('uk'));
 
       expect(launcher.launched, [URLConst.privacyPolicyURLEn]);
     });
@@ -284,10 +276,10 @@ void main() {
     testWidgets('the failure notice is localized', (tester) async {
       _RecordingLauncher(succeeds: false).install();
 
-      await tapPolicyLink(tester, const Locale('de'));
+      await tapPolicyLink(tester, const Locale('uk'));
 
       expect(
-        find.text(lookupS(const Locale('de')).errorOpeningBrowser),
+        find.text(lookupS(const Locale('uk')).errorOpeningBrowser),
         findsOneWidget,
       );
     });

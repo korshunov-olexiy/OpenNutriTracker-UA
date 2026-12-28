@@ -125,7 +125,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      wrap(DiarySortType.carbs, locale: const Locale('de'), scale: 2),
+      wrap(DiarySortType.carbs, locale: const Locale('uk'), scale: 2),
     );
     await tester.pump();
     final context = tester.element(find.byType(IntakeCard));

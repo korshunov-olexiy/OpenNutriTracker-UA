@@ -5,13 +5,13 @@ import 'package:opennutritracker/generated/l10n.dart';
 
 void main() {
   group('localizeServingLabel', () {
-    test('translates unit words with plural agreement (German)', () async {
-      final s = lookupS(const Locale('de'));
-      expect(localizeServingLabel(s, '1 slice (38 g)'), '1 Scheibe (38 g)');
-      expect(localizeServingLabel(s, '2 slices (76 g)'), '2 Scheiben (76 g)');
+    test('translates unit words with plural agreement (Ukrainian)', () async {
+      final s = lookupS(const Locale('uk'));
+      expect(localizeServingLabel(s, '1 slice (38 g)'), '1 скибка (38 g)');
+      expect(localizeServingLabel(s, '2 slices (76 g)'), '2 скибки (76 g)');
       expect(localizeServingLabel(s, '1 portion (150 g)'),
-          '1 Portion (150 g)');
-      expect(localizeServingLabel(s, '1 cup'), '1 Tasse');
+          '1 порція (150 g)');
+      expect(localizeServingLabel(s, '1 cup'), '1 чашка');
     });
 
     test('keeps English labels intact for the English locale', () async {
@@ -21,7 +21,7 @@ void main() {
     });
 
     test('leaves unknown units and descriptive prose untouched', () async {
-      final s = lookupS(const Locale('de'));
+      final s = lookupS(const Locale('uk'));
       // Unknown unit word.
       expect(localizeServingLabel(s, '1 drumstick (110 g)'),
           '1 drumstick (110 g)');

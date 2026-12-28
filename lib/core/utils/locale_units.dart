@@ -33,36 +33,8 @@ class LocaleUnitDefaults {
     foodUsesImperial: false,
   );
 
-  /// The three countries that have not adopted the metric system for
-  /// everyday measurement.
-  static const _imperial = LocaleUnitDefaults(
-    heightUsesImperial: true,
-    bodyWeightUnit: BodyWeightUnit.lb,
-    foodUsesImperial: true,
-  );
-
-  /// The UK measures height in feet and body weight in stones, but its food
-  /// labelling is metric, which is why the three toggles are independent.
-  static const _unitedKingdom = LocaleUnitDefaults(
-    heightUsesImperial: true,
-    bodyWeightUnit: BodyWeightUnit.st,
-    foodUsesImperial: false,
-  );
-
-  static const _byCountry = <String, LocaleUnitDefaults>{
-    'US': _imperial,
-    'LR': _imperial,
-    'MM': _imperial,
-    'GB': _unitedKingdom,
-  };
-
-  /// Defaults for [localeName], falling back to metric for every country
-  /// not listed and for locales with no country segment at all.
-  factory LocaleUnitDefaults.fromLocale(String localeName) {
-    final country = countryCodeFromLocale(localeName);
-    if (country == null) return metric;
-    return _byCountry[country] ?? metric;
-  }
+  /// Always uses the metric system used in Ukraine (cm, kg, g/ml).
+  factory LocaleUnitDefaults.fromLocale(String localeName) => metric;
 }
 
 /// Countries whose national food composition database the app carries.

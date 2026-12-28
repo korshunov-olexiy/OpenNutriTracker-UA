@@ -1292,7 +1292,7 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-          child: _app(storage, locale: const Locale('de')),
+          child: _app(storage, locale: const Locale('uk')),
         ),
       );
       await tester.pumpAndSettle();
@@ -2378,7 +2378,7 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: _app(
               storage,
-              locale: const Locale('de'),
+              locale: const Locale('uk'),
               modelList: server.api,
             ),
           ),
@@ -2417,7 +2417,7 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: _app(
               storage,
-              locale: const Locale('de'),
+              locale: const Locale('uk'),
               modelList: server.api,
             ),
           ),
@@ -3191,7 +3191,7 @@ void main() {
             data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
             child: _app(
               storage,
-              locale: const Locale('de'),
+              locale: const Locale('uk'),
               probeRunner: runner,
             ),
           ),

@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_
 import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
+import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/l10n/app_locales.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
 import 'package:opennutritracker/core/presentation/splash_screen.dart';
@@ -126,7 +127,19 @@ Future<void> _bootstrapApp() async {
   // after it, but start-up never waits on (or fails with) the plugin.
   unawaited(_refreshDailyReminder(savedLocale));
   final savedAppTheme = await configRepo.getConfigAppTheme();
-  final savedUsesKilojoules = config.usesKilojoules;
+  // Always use Ukrainian metric units (g, ml, cm, kg, kcal).
+  if (config.usesImperialUnits ||
+      config.usesImperialFoodUnits ||
+      config.usesImperialHeightUnits ||
+      config.bodyWeightUnit != BodyWeightUnit.kg ||
+      config.usesKilojoules) {
+    await configRepo.setConfigUsesImperialUnits(false);
+    await configRepo.setConfigUsesImperialFoodUnits(false);
+    await configRepo.setConfigUsesImperialHeightUnits(false);
+    await configRepo.setConfigBodyWeightUnit(BodyWeightUnit.kg);
+    await configRepo.setConfigUsesKilojoules(false);
+  }
+  const savedUsesKilojoules = false;
   final savedUseMaterialYou = config.useMaterialYou;
   final savedAccentColor = config.accentColor;
 

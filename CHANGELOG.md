@@ -5,6 +5,13 @@ Upstream OpenNutriTracker history is preserved in Git (`upstream/main` up to `v2
 
 ## [Unreleased]
 
+### Localization, Units & UI Polish
+- **100% Ukrainian Localization Parity**: Translated all 81 missing keys and 7 untranslated English strings in `lib/l10n/intl_uk.arb` (1,115 / 1,115 keys with 100% ICU placeholder parity) and localized `_MacroTile` gram unit (`г`).
+- **Ukrainian & English Locales Only**: Removed all other 14 ARB locale files and restricted `shippedLocales`, Android `locales_config.xml`, and iOS `CFBundleLocalizations` strictly to `uk` (Українська) and `en` (English).
+- **Ukrainian Metric Units Only**: Removed imperial (`oz`, `fl oz`, `ft/in`, `lbs`, `st`) and `kJ` unit selectors from Settings and Onboarding, defaulted `LocaleUnitDefaults` strictly to metric (`г`, `мл`, `см`, `кг`, `ккал`), and auto-normalized existing profiles on launch.
+- **Home Screen Calorie Ring Fix**: Constrained and auto-scaled (`SizedBox(width: 128)` + `FittedBox(fit: BoxFit.scaleDown)`) the calorie counter and Ukrainian label (`залишилось ккал` / `ккал понад норму`) inside `DashboardWidget`'s `CircularPercentIndicator` so text never overflows outside the ring (verified with a Ukrainian widget test at 1.3x font scale).
+- **Removed "Support OpenNutriTracker" & Play Billing**: Deleted `SupportScreen`, `TipJarCubit`, `TipStore`, `TipEntity`, related ARB keys/tests, and removed `in_app_purchase*` dependencies from `pubspec.yaml` (eliminating Google Play Billing SDK & permission from the APK).
+
 ### Security & Privacy Hardening
 - **Complete Removal of Trackers & Error Reporting**: Removed `sentry_flutter` SDK (Dart & native Android), `sentry_config.dart`, `Env.sentryDns`, all `Sentry.*` calls, onboarding anonymous-data opt-in checkbox, Settings crash-report toggle, and `mailto:` error-reporting dialog.
 - **Background Network Elimination**: Removed startup/resume Google Play Billing polling (`TipJarCubit`), disabled Supabase `autoRefreshToken`, and blocked background Open Food Facts hydration/refresh for UAFoodDB products and Offline-Only mode in `MealDetailBloc`.

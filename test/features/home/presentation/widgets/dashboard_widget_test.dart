@@ -127,4 +127,39 @@ void main() {
       semanticsHandle.dispose();
     },
   );
+
+  testWidgets(
+    'Ukrainian kcal ring text stays strictly inside the inner circle diameter',
+    (tester) async {
+      await tester.pumpWidget(
+        ChangeNotifierProvider(
+          create: (_) => EnergyUnitProvider(usesKilojoules: false),
+          child: MaterialApp(
+            locale: const Locale('uk'),
+            localizationsDelegates: const [
+              S.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: S.supportedLocales,
+            home: MediaQuery(
+              data: const MediaQueryData(textScaler: TextScaler.linear(1.3)),
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: dashboardWidget(totalKcalLeft: -350),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final ringRect = tester.getRect(find.byType(CircularPercentIndicator));
+      final labelRect = tester.getRect(find.text('ккал понад норму'));
+      expect(labelRect.left, greaterThan(ringRect.left + 16));
+      expect(labelRect.right, lessThan(ringRect.right - 16));
+    },
+  );
 }

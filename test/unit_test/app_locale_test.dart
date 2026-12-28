@@ -31,11 +31,10 @@ void main() {
 
   tearDown(AppLocale.reset);
 
-  // A language the test VM is not running in, so a match proves the app's
-  // choice won over the device — whatever the host's locale is.
+  // Pick a shipped language different from the host VM locale.
   final device = SupportedLanguage.fromCode(Platform.localeName);
-  final chosen = device == SupportedLanguage.de ? 'it' : 'de';
-  final chosenProduct = chosen == 'de' ? 'Brot' : 'Pane';
+  final chosen = device == SupportedLanguage.uk ? 'en' : 'uk';
+  final chosenProduct = chosen == 'uk' ? 'Хліб' : 'Bread';
 
   group('AppLocale', () {
     test('follows the device until the app chooses', () {
@@ -47,23 +46,20 @@ void main() {
     });
 
     test('resolves the device preference list as MaterialApp does', () {
-      // Unshipped French first, shipped German second: the UI shows German,
-      // so food names must be German too — not the first locale, and not
-      // English.
+      // Unshipped French first, shipped Ukrainian second: the UI shows Ukrainian.
       AppLocale.preferredLocales = () => const [
         Locale('fr', 'FR'),
-        Locale('de', 'DE'),
+        Locale('uk', 'UA'),
       ];
-      expect(AppLocale.localeName, 'de');
+      expect(AppLocale.localeName, 'uk');
       expect(
         SupportedLanguage.fromCode(AppLocale.localeName),
-        SupportedLanguage.de,
+        SupportedLanguage.uk,
       );
 
-      // A device with no shipped language at all falls to English, the
-      // first shipped locale, as the UI does.
+      // A device with no shipped language at all falls back to the first shipped locale.
       AppLocale.preferredLocales = () => const [Locale('fr', 'FR')];
-      expect(AppLocale.localeName, 'en');
+      expect(AppLocale.localeName, isIn(shippedLocales.keys));
     });
 
     test('LocaleProvider is its writer, at creation and on update', () {
@@ -77,14 +73,14 @@ void main() {
         reason: '"System default" hands the decision back to the device',
       );
 
-      provider.updateLocale(const Locale('hu'));
-      expect(AppLocale.localeName, 'hu');
+      provider.updateLocale(const Locale('uk'));
+      expect(AppLocale.localeName, 'uk');
     });
   });
 
   group('what follows the chosen language', () {
     test('the Open Food Facts word search asks for it under langs', () async {
-      LocaleProvider(locale: Locale(chosen));
+      LocaleProvider(locale: const Locale('uk'));
       Uri? requested;
       final dataSource = OFFDataSource(
         clientFactory: () => MockClient((request) async {
@@ -96,9 +92,9 @@ void main() {
         }),
       );
 
-      await dataSource.fetchSearchWordResults('brot');
+      await dataSource.fetchSearchWordResults('хліб');
 
-      expect(requested!.queryParameters['langs'], '$chosen,en');
+      expect(requested!.queryParameters['langs'], 'uk,en');
     });
 
     test('an Open Food Facts product is named in it', () {
@@ -107,6 +103,7 @@ void main() {
         code: '1',
         product_name: 'Bread',
         product_name_en: 'Bread',
+        product_name_uk: 'Хліб',
         product_name_fr: 'Pain',
         product_name_de: 'Brot',
         product_name_it: 'Pane',

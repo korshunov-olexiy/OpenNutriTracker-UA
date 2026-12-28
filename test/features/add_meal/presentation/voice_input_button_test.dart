@@ -12,7 +12,7 @@ void main() {
   late TextEditingController controller;
   late List<String> dictated;
 
-  Future<void> pump(WidgetTester tester, {Locale locale = const Locale('es')}) {
+  Future<void> pump(WidgetTester tester, {Locale locale = const Locale('uk')}) {
     return tester.pumpWidget(
       MaterialApp(
         locale: locale,
@@ -50,11 +50,11 @@ void main() {
   ) async {
     await pump(tester);
     await tester.pumpAndSettle();
-    expect(find.text('ES'), findsOneWidget);
+    expect(find.text('UK'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.mic_rounded));
     await tester.pump();
-    expect(service.languages.single, const DictationLanguage('es'));
+    expect(service.languages.single, const DictationLanguage('uk'));
     expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
 
     service.hear('dos huevos');
@@ -157,7 +157,7 @@ void main() {
   ) async {
     await pump(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ES'));
+    await tester.tap(find.text('UK'));
     await tester.pumpAndSettle();
     expect(find.text('EN'), findsOneWidget);
 
@@ -173,16 +173,16 @@ void main() {
   ) async {
     tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await pump(tester, locale: const Locale('de'));
+    await pump(tester, locale: const Locale('uk'));
     await tester.pumpAndSettle();
-    expect(find.text('DE'), findsOneWidget);
-    await tester.tap(find.text('DE'));
+    expect(find.text('UK'), findsOneWidget);
+    await tester.tap(find.text('UK'));
     await tester.pumpAndSettle();
     expect(find.text('EN'), findsOneWidget);
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
     // The test device is en_US, so German and English are the whole cycle.
-    expect(find.text('DE'), findsOneWidget);
+    expect(find.text('UK'), findsOneWidget);
   });
 
   testWidgets('offers every device language, not only the first', (
@@ -192,8 +192,8 @@ void main() {
     // in English. Reading only the first device language left the chip with
     // nothing to switch to.
     tester.platformDispatcher.localesTestValue = const [
-      Locale('en', 'DE'),
-      Locale('es', 'US'),
+      Locale('en', 'US'),
+      Locale('uk', 'UA'),
     ];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
@@ -202,11 +202,11 @@ void main() {
     expect(find.text('EN'), findsOneWidget);
     await tester.tap(find.text('EN'));
     await tester.pumpAndSettle();
-    expect(find.text('ES'), findsOneWidget);
+    expect(find.text('UK'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.mic_rounded));
     await tester.pump();
-    expect(service.languages.single, const DictationLanguage('es'));
+    expect(service.languages.single, const DictationLanguage('uk'));
     service.endSegment();
     await tester.pump(const Duration(seconds: 1));
   });

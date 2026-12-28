@@ -8,21 +8,20 @@ import 'package:opennutritracker/core/l10n/shipped_locales.dart';
 /// not yet shipped from being resolved for a matching device — including a
 /// regional or script variant of a language that *is* shipped.
 void main() {
-  test('keeps exactly the bare locales of shipped languages', () {
+  test('keeps exactly the bare locales of shipped languages (uk and en)', () {
     final generated = [
+      const Locale('uk'),
       const Locale('en'),
-      const Locale('de'),
-      const Locale('sv'), // present, unshipped
-      const Locale('zh'),
-      const Locale('zh', 'TW'), // variant of a shipped language: still inert
-      const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant'),
+      const Locale('de'), // removed
+      const Locale('ru'), // removed
+      const Locale('sv'), // unshipped
+      const Locale('uk', 'UA'), // regional variant: still inert
       const Locale('pt', 'BR'), // no base language shipped either
     ];
 
     expect(appLocales(generated), [
+      const Locale('uk'),
       const Locale('en'),
-      const Locale('de'),
-      const Locale('zh'),
     ]);
   });
 

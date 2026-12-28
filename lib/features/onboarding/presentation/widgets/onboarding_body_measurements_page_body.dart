@@ -119,9 +119,9 @@ class _OnboardingBodyMeasurementsPageBodyState
   @override
   void initState() {
     super.initState();
-    _isHeightImperial = widget.initialHeightImperial;
-    _bodyWeightUnit = widget.initialBodyWeightUnit;
-    _isFoodImperial = widget.initialFoodImperial;
+    _isHeightImperial = false;
+    _bodyWeightUnit = BodyWeightUnit.kg;
+    _isFoodImperial = false;
     _targetHasInput = widget.initialTargetWeightKg != null;
     _heightFocusNode.attach(context);
     _weightFocusNode.attach(context);
@@ -481,25 +481,6 @@ class _OnboardingBodyMeasurementsPageBodyState
   /// the old number under a new label without recomputing [_parsedWeight]
   /// (form validation alone doesn't trigger onChanged). Re-seeding from the
   /// live parsed kg value (rather than the stale widget.initial*Kg prop)
-  /// also makes sure a value the user just typed survives a round trip
-  /// through the stones unit, whose own [BodyWeightInput] widget is
-  /// unmounted/remounted on every toggle rather than updated in place.
-  void _reseedWeightControllersForUnitChange() {
-    if (_isWeightSt) return;
-    if (_parsedWeight != null) {
-      final displayWeight = _isWeightLb
-          ? UnitCalc.kgToLbs(_parsedWeight!)
-          : _parsedWeight!;
-      _weightController.text = _formatRestoredNumber(displayWeight);
-    }
-    if (_parsedTargetWeight != null) {
-      final displayTarget = _isWeightLb
-          ? UnitCalc.kgToLbs(_parsedTargetWeight!)
-          : _parsedTargetWeight!;
-      _targetWeightController.text = _formatRestoredNumber(displayTarget);
-    }
-  }
-
   @override
   void dispose() {
     _scrollDelay?.cancel();
@@ -596,39 +577,6 @@ class _OnboardingBodyMeasurementsPageBodyState
                       ),
                     ),
                   ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8.0),
-              child: ToggleButtons(
-                borderRadius: const BorderRadius.all(Radius.circular(8)),
-                isSelected: [!_isHeightImperial, _isHeightImperial],
-                onPressed: (int index) {
-                  setState(() {
-                    _isHeightImperial = index == 1;
-                    // Metric is a single field; when returning to it from
-                    // ft/in, rewrite the displayed cm text from the live
-                    // parsed value rather than leaving whatever was typed
-                    // before the last switch to imperial.
-                    if (!_isHeightImperial && _parsedHeight != null) {
-                      _heightController.text = _formatRestoredNumber(
-                        _parsedHeight!,
-                      );
-                    }
-                    _heightFormKey.currentState?.validate();
-                    checkCorrectInput();
-                  });
-                },
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(S.of(context).cmLabel),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Text(S.of(context).ftLabel),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 32.0),
             Text(
               S.of(context).weightLabel,
@@ -637,39 +585,6 @@ class _OnboardingBodyMeasurementsPageBodyState
             Text(
               S.of(context).onboardingWeightQuestionSubtitle,
               style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8.0),
-            // 3-way body-weight unit selector.
-            Semantics(
-              identifier: 'onboarding-body-weight-unit',
-              child: SegmentedButton<BodyWeightUnit>(
-                segments: [
-                  ButtonSegment(
-                    value: BodyWeightUnit.kg,
-                    label: Text(S.of(context).kgLabel),
-                  ),
-                  ButtonSegment(
-                    value: BodyWeightUnit.lb,
-                    label: Text(S.of(context).lbsLabel),
-                  ),
-                  ButtonSegment(
-                    value: BodyWeightUnit.st,
-                    label: Text(S.of(context).stLabel),
-                  ),
-                ],
-                selected: {_bodyWeightUnit},
-                onSelectionChanged: (Set<BodyWeightUnit> selection) {
-                  setState(() {
-                    _bodyWeightUnit = selection.first;
-                    _reseedWeightControllersForUnitChange();
-                    if (!_isWeightSt) {
-                      _weightFormKey.currentState?.validate();
-                      _targetWeightFormKey.currentState?.validate();
-                    }
-                    checkCorrectInput();
-                  });
-                },
-              ),
             ),
             const SizedBox(height: 16.0),
             _isWeightSt
@@ -832,61 +747,6 @@ class _OnboardingBodyMeasurementsPageBodyState
               const SizedBox(height: 16.0),
               _buildHealthyRangeCard(),
             ],
-            const SizedBox(height: 32.0),
-            // Food units are chosen explicitly rather than inferred from the
-            // height toggle, so a UK user on feet and stones can still log
-            // food in grams.
-            Text(
-              S.of(context).settingsFoodUnitsLabel,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            Text(
-              S.of(context).onboardingFoodUnitsSubtitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8.0),
-            Builder(
-              builder: (context) {
-                // Two equal-width buttons filling the row so each can show the
-                // full metric / imperial unit list rather than one example.
-                final buttonWidth =
-                    (MediaQuery.of(context).size.width - 48) / 2;
-                return Semantics(
-                  identifier: 'onboarding-food-units',
-                  child: ToggleButtons(
-                    borderRadius: const BorderRadius.all(Radius.circular(8)),
-                    constraints: BoxConstraints(
-                      minHeight: 48,
-                      minWidth: buttonWidth,
-                      maxWidth: buttonWidth,
-                    ),
-                    isSelected: [!_isFoodImperial, _isFoodImperial],
-                    onPressed: (int index) {
-                      setState(() {
-                        _isFoodImperial = index == 1;
-                        checkCorrectInput();
-                      });
-                    },
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(
-                          S.of(context).settingsFoodUnitsMetric,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Text(
-                          S.of(context).settingsFoodUnitsImperial,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
           ],
         ),
       ),

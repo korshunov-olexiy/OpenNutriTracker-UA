@@ -645,14 +645,14 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(_app(locale: const Locale('de')));
+    await tester.pumpWidget(_app(locale: const Locale('uk')));
     await tester.pumpAndSettle();
     // Through the real navigator: a widget test that asserts against a
     // screen it never pushed is the failure this project has already had
     // once, and it passes for the wrong reason rather than failing.
     await _parse(tester, '100g toast');
 
-    final de = lookupS(const Locale('de'));
+    final de = lookupS(const Locale('uk'));
     expect(find.text(de.bulkAddModelKeyRejectedLabel), findsOneWidget);
     // The rows survive: reporting the failure must not cost the entry.
     expect(find.textContaining('Toast'), findsWidgets);
@@ -763,13 +763,13 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-        child: _app(locale: const Locale('de')),
+        child: _app(locale: const Locale('uk')),
       ),
     );
     await tester.pumpAndSettle();
     await _parse(tester, '100g toast');
 
-    final de = lookupS(const Locale('de'));
+    final de = lookupS(const Locale('uk'));
     final notice = tester.renderObject<RenderParagraph>(
       find.text(de.bulkAddModelTimedOutLabel),
     );
@@ -811,7 +811,7 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-        child: _app(locale: const Locale('de')),
+        child: _app(locale: const Locale('uk')),
       ),
     );
     await tester.pumpAndSettle();
@@ -830,7 +830,7 @@ void main() {
     // The dropdown shows one unit but sizes itself to its widest, so this is
     // the width the row has to find even while "g" is the one on screen. Its
     // other items are not in the tree to be found, only measured against.
-    final de = lookupS(const Locale('de'));
+    final de = lookupS(const Locale('uk'));
     final dropdown = find.byType(DropdownButton<String>);
     final needed = (TextPainter(
       text: TextSpan(
@@ -882,12 +882,12 @@ void main() {
       ],
     });
 
-    await tester.pumpWidget(_app(locale: const Locale('de')));
+    await tester.pumpWidget(_app(locale: const Locale('uk')));
     await tester.pumpAndSettle();
     await _parse(tester, '3 bread');
 
     expect(find.text('slice'), findsNothing);
-    expect(find.text(lookupS(const Locale('de')).servingLabel), findsOneWidget);
+    expect(find.text(lookupS(const Locale('uk')).servingLabel), findsOneWidget);
   });
 
   testWidgets('and keeps "serving" when the record names no measure', (
@@ -1018,7 +1018,7 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-        child: _app(locale: const Locale('de')),
+        child: _app(locale: const Locale('uk')),
       ),
     );
     await tester.pumpAndSettle();
@@ -1077,7 +1077,7 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-        child: _app(locale: const Locale('de')),
+        child: _app(locale: const Locale('uk')),
       ),
     );
     await tester.pumpAndSettle();
@@ -1308,11 +1308,11 @@ void main() {
       ),
     );
 
-    await tester.pumpWidget(_app(locale: const Locale('de')));
+    await tester.pumpWidget(_app(locale: const Locale('uk')));
     await tester.pumpAndSettle();
     await _parse(tester, '100g toast');
 
-    final de = lookupS(const Locale('de'));
+    final de = lookupS(const Locale('uk'));
     final notice = tester.renderObject<RenderParagraph>(
       find.text(de.bulkAddModelInsecureServerLabel),
     );
@@ -1506,7 +1506,7 @@ void main() {
       tester,
       BulkAddPhotoError.unsupported,
       pushed: pushed,
-      locale: const Locale('de'),
+      locale: const Locale('uk'),
       wrap: (app) => MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
         child: app,
@@ -1957,7 +1957,7 @@ void main() {
     await tester.pumpWidget(
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-        child: _app(locale: const Locale('de')),
+        child: _app(locale: const Locale('uk')),
       ),
     );
     await tester.pumpAndSettle();
@@ -2050,10 +2050,10 @@ void main() {
     await _register({
       'toast': [_meal('Toast')],
     });
-    await tester.pumpWidget(_app(locale: const Locale('de')));
+    await tester.pumpWidget(_app(locale: const Locale('uk')));
     await _parse(tester, '100g toast, 123');
 
-    final de = lookupS(const Locale('de'));
+    final de = lookupS(const Locale('uk'));
     expect(find.text(de.bulkAddErrorInvalidName(2)), findsOneWidget);
     expect(find.text('Item 2: not a valid food name'), findsNothing);
   });
@@ -2680,7 +2680,7 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(2.0)),
-          child: _app(locale: const Locale('de')),
+          child: _app(locale: const Locale('uk')),
         ),
       );
       await tester.pumpAndSettle();

@@ -131,7 +131,7 @@ void main() {
     setUp(() => notifications = _RecordingNotificationService());
 
     test('schedules the new language\'s text at the saved time', () async {
-      final it = lookupS(const Locale('it'));
+      final it = lookupS(const Locale('uk'));
       // Without a translation the assertion below could pass on English.
       expect(
         it.notificationsDailyReminderBody,
@@ -141,7 +141,7 @@ void main() {
       await DailyReminderScheduler(
         _Config(_config(enabled: true)),
         notifications,
-      ).reschedule(locale: const Locale('it'));
+      ).reschedule(locale: const Locale('uk'));
 
       expect(notifications.scheduled, [
         {
@@ -158,7 +158,7 @@ void main() {
       await DailyReminderScheduler(
         _Config(_config(enabled: false)),
         notifications,
-      ).reschedule(locale: const Locale('it'));
+      ).reschedule(locale: const Locale('uk'));
 
       expect(notifications.scheduled, isEmpty);
     });
@@ -171,12 +171,12 @@ void main() {
         notifications,
       ).reschedule(
         locale: null,
-        deviceLocales: const [Locale('fr'), Locale('de')],
+        deviceLocales: const [Locale('fr'), Locale('uk')],
       );
 
       expect(
         notifications.scheduled.single['body'],
-        lookupS(const Locale('de')).notificationsDailyReminderBody,
+        lookupS(const Locale('uk')).notificationsDailyReminderBody,
       );
     });
 
@@ -187,7 +187,7 @@ void main() {
       // The refresh has read "enabled" and is still on its way to the OS
       // when Settings turns reminders off.
       final gate = config.gate = Completer<void>();
-      final refresh = scheduler.reschedule(locale: const Locale('it'));
+      final refresh = scheduler.reschedule(locale: const Locale('uk'));
       await pumpEventQueue();
       final disable = scheduler.setEnabled(false, locale: const Locale('en'));
       await pumpEventQueue();
@@ -203,7 +203,7 @@ void main() {
       final scheduler = DailyReminderScheduler(config, notifications);
 
       await scheduler.setEnabled(false, locale: const Locale('en'));
-      await scheduler.reschedule(locale: const Locale('it'));
+      await scheduler.reschedule(locale: const Locale('uk'));
 
       expect(notifications.pending, isNull);
     });
@@ -299,23 +299,23 @@ void main() {
         _Config(_config(enabled: true)),
         notifications,
       );
-      var deviceLocales = const [Locale('it')];
+      var deviceLocales = const [Locale('uk')];
       final refreshes = <Future<void>>[];
       final provider = LocaleProvider(
-        locale: const Locale('it'),
+        locale: const Locale('uk'),
         onChanged: (locale) => refreshes.add(
           scheduler.reschedule(locale: locale, deviceLocales: deviceLocales),
         ),
       );
 
       provider.updateLocale(null);
-      deviceLocales = const [Locale('de')];
+      deviceLocales = const [Locale('uk')];
       provider.systemLocalesChanged();
       await Future.wait(refreshes);
 
       expect(
         notifications.pending?['body'],
-        lookupS(const Locale('de')).notificationsDailyReminderBody,
+        lookupS(const Locale('uk')).notificationsDailyReminderBody,
       );
     });
   });
@@ -340,7 +340,7 @@ void main() {
 
       // A language change whose schedule the platform rejects.
       platform.failNextSchedule = true;
-      await scheduler.refresh(locale: const Locale('it'));
+      await scheduler.refresh(locale: const Locale('uk'));
 
       expect(
         platform.pending[0],
@@ -355,12 +355,12 @@ void main() {
         NotificationService(),
       );
       await scheduler.refresh(locale: const Locale('en'));
-      await scheduler.refresh(locale: const Locale('it'));
+      await scheduler.refresh(locale: const Locale('uk'));
 
       expect(platform.pending.keys, [0]);
       expect(
         platform.pending[0]?['body'],
-        lookupS(const Locale('it')).notificationsDailyReminderBody,
+        lookupS(const Locale('uk')).notificationsDailyReminderBody,
       );
     });
 
@@ -579,10 +579,10 @@ void main() {
       );
       expect(changes, isEmpty, reason: 'start-up schedules on its own');
 
-      provider.updateLocale(const Locale('it'));
+      provider.updateLocale(const Locale('uk'));
       provider.updateLocale(null);
 
-      expect(changes, [const Locale('it'), null]);
+      expect(changes, [const Locale('uk'), null]);
     });
 
     test('reports a device language change only while following it', () {
@@ -590,10 +590,10 @@ void main() {
       final provider = LocaleProvider(locale: null, onChanged: changes.add);
 
       provider.systemLocalesChanged();
-      provider.updateLocale(const Locale('it'));
+      provider.updateLocale(const Locale('uk'));
       provider.systemLocalesChanged();
 
-      expect(changes, [null, const Locale('it')]);
+      expect(changes, [null, const Locale('uk')]);
     });
   });
 }

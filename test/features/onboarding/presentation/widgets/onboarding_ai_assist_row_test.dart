@@ -321,7 +321,7 @@ void main() {
     await pumpPage(
       tester,
       credentials: storage,
-      locale: const Locale('de'),
+      locale: const Locale('uk'),
       textScale: 2.0,
       size: const Size(320, 800),
     );

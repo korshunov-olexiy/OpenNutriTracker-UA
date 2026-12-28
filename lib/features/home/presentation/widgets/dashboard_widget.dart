@@ -159,18 +159,32 @@ class _DashboardWidgetState extends State<DashboardWidget> {
                         circularStrokeCap: CircularStrokeCap.round,
                         backgroundColor: palette.surfaceMuted,
                         progressColor: progressColor,
-                        center: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AnimatedFlipCounter(
-                              duration: const Duration(milliseconds: 800),
-                              curve: AppMotion.emphasized,
-                              value: displayValue.round(),
-                              textStyle: textTheme.displaySmall?.copyWith(height: 1),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(kcalLabelText, style: textTheme.bodyMedium?.copyWith(color: palette.textMuted)),
-                          ],
+                        center: SizedBox(
+                          width: 128,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: AnimatedFlipCounter(
+                                  duration: const Duration(milliseconds: 800),
+                                  curve: AppMotion.emphasized,
+                                  value: displayValue.round(),
+                                  textStyle: textTheme.displaySmall?.copyWith(height: 1),
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  kcalLabelText,
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  style: textTheme.bodyMedium?.copyWith(color: palette.textMuted),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -299,7 +313,7 @@ class _MacroTile extends StatelessWidget {
           ),
           const SizedBox(height: Dimens.spacing12),
           Text(
-            '${intake.toInt()}/${goal.toInt()} g',
+            '${intake.toInt()}/${goal.toInt()} ${S.of(context).gramUnit}',
             style: textTheme.bodySmall?.copyWith(color: palette.textStrong, fontWeight: FontWeight.w700),
           ),
         ],

@@ -82,7 +82,7 @@ void main() {
   testWidgets(
     'the month header follows the app locale (German August → "August")',
     (tester) async {
-      await tester.pumpWidget(_app(locale: const Locale('de')));
+      await tester.pumpWidget(_app(locale: const Locale('uk')));
       await tester.pumpAndSettle();
 
       expect(find.text('August 2026'), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
   testWidgets(
     'the month header follows the app locale (Spanish August → "agosto")',
     (tester) async {
-      await tester.pumpWidget(_app(locale: const Locale('es')));
+      await tester.pumpWidget(_app(locale: const Locale('uk')));
       await tester.pumpAndSettle();
 
       expect(find.text('agosto de 2026'), findsOneWidget);
