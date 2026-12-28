@@ -262,7 +262,8 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
         notes="Open Food Facts bulk product database (ODbL 1.0 / DbCL 1.0), filtered for Ukrainian market.",
     )
 
-    def __init__(self, parquet_url: str | None = None) -> None:
+    def __init__(self, parquet_url: str | None = None, *, supplement: Path | None = None) -> None:
+        self.supplement = supplement
         self.parquet_url = parquet_url or os.environ.get("OFF_PARQUET_PATH") or OFF_PARQUET_URL
 
     def discover(self, data_dir: Path, limit: int | None = None) -> list[str]:
@@ -402,12 +403,9 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
 
         brand = normalize_brand(str(raw.get("brands") or "").split(",")[0])
         completeness = parse_float_ua(raw.get("completeness")) or 0.0
-        trust_status = (
-            TrustStatus.VERIFIED_LABEL.value
-            if completeness >= 0.8
-            else TrustStatus.UNVERIFIED.value
-        )
-        trust_rank = 3 if completeness >= 0.6 else 6
+        # Field completeness is not evidence that someone checked the label.
+        trust_status = TrustStatus.UNVERIFIED.value
+        trust_rank = 6
 
         last_mod = raw.get("last_modified_t")
         if isinstance(last_mod, (int, float)) and last_mod > 0:
@@ -469,7 +467,7 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
                 categories.append((slugify(c_clean), c_clean, c_clean))
 
         countries_sold = [
-            str(c).split(":")[-1].upper() for c in (raw.get("countries_tags") or [])[:10]
+            str(c).split(":")[-1].upper() for c in (raw.get("countries_tags") or [])
         ]
         origins = raw.get("origins_tags") or []
         country_origin = str(origins[0]).split(":")[-1] if origins else None
@@ -482,7 +480,7 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
             product_kind="packaged",
             name_uk=name_uk,
             name_orig=name_orig,
-            lang_orig="en",
+            lang_orig=raw.get("lang") or "en",
             brand=brand,
             categories=categories,
             country_of_origin=country_origin,
@@ -517,6 +515,26 @@ class OpenFoodFactsAdapter(BaseSourceAdapter):
         )
 
     def parse(self, raw_paths: list[Path], *, limit: int | None = None) -> Iterator[ProductRecord]:
+        # Keep the current bulk record intact when the same GTIN reappears.
+        # Never fill missing nutrients or allergens from an older formulation.
+        if not self.supplement or not self.supplement.is_file() or limit is not None:
+            yield from self._parse_paths(raw_paths, limit=limit)
+            return
+
+        missing = {
+            rec.barcodes[0].barcode.zfill(14): rec
+            for rec in self._parse_paths([self.supplement])
+            if rec.barcodes
+        }
+        for rec in self._parse_paths(raw_paths):
+            for bc in rec.barcodes:
+                fallback = missing.pop(bc.barcode.zfill(14), None)
+                if fallback and not rec.name_uk:
+                    rec.name_uk = fallback.name_uk
+            yield rec
+        yield from missing.values()
+
+    def _parse_paths(self, raw_paths: list[Path], *, limit: int | None = None) -> Iterator[ProductRecord]:
         yielded = 0
         for path in raw_paths:
             if not path.exists():

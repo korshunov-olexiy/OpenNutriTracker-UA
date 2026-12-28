@@ -50,12 +50,12 @@ def search_catalog_fts5(conn: sqlite3.Connection, query: str, limit: int = 10) -
     if not fts_q:
         return []
 
-    # Weighted BM25 across name (12), aliases (8), brand (7), category (2), ingredients (0.4), barcodes (15).
+    # The first weight is for product_id, even though FTS5 marks it UNINDEXED.
     # Compare against pre-normalized Unicode name_norm (SQLite lower() is ASCII-only and ignores Cyrillic case!).
     rows = conn.execute(
         """SELECT v.id, v.slug, v.display_name_uk, v.brand_name, v.primary_barcode,
                   v.energy_kcal, v.proteins_g, v.fat_g, v.carbohydrates_g, v.trust_status,
-                  bm25(products_fts, 12.0, 8.0, 7.0, 2.0, 2.0, 0.4, 15.0) AS rank_score
+                  bm25(products_fts, 0.0, 12.0, 8.0, 7.0, 2.0, 2.0, 0.4, 15.0) AS rank_score
            FROM products_fts
            JOIN product_summary_v v ON v.id = products_fts.product_id
            WHERE products_fts MATCH ?

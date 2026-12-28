@@ -1,7 +1,7 @@
 {
-  "catalog_version": "2026.12.27",
-  "build_revision": 4,
+  "catalog_version": "2026.12.28",
+  "build_revision": 1,
   "profile": "public",
   "sources": ["usda_sr_legacy", "usda_foundation", "openfoodfacts", "ua_recipes"],
-  "notes": "Full and compact APK-ready public UAFoodDB builds combining USDA FoodData Central CC0 + Open Food Facts Ukraine ODbL-1.0 (local Parquet download) + 33 deterministic Ukrainian dishes."
+  "notes": "Full and compact APK-ready public UAFoodDB builds combining USDA FoodData Central CC0 + Open Food Facts Ukraine ODbL-1.0 (Parquet + curated OFF Ukraine supplement) + 33 deterministic Ukrainian dishes."
 }

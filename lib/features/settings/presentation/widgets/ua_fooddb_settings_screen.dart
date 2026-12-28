@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/data/fooddb/ua_fooddb_data_source.dart';
 import 'package:opennutritracker/core/data/fooddb/ua_fooddb_models.dart';
@@ -37,6 +40,78 @@ class _UAFoodDbSettingsScreenState extends State<UAFoodDbSettingsScreen> {
   Future<void> _toggleOfflineOnly(bool value) async {
     setState(() => _offlineOnly = value);
     await _offlineController.setOfflineOnly(value);
+  }
+
+  bool _busy = false;
+
+  Future<bool> _confirm(String question, String action) async {
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialog) => AlertDialog(
+            title: const Text('Персональний каталог'),
+            content: Text(question),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, false),
+                child: const Text('Скасувати'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(dialog, true),
+                child: Text(action),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> _changePersonal({bool remove = false}) async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      if (remove) {
+        final confirmed = await _confirm(
+          'Видалити товари з персонального каталогу? Записи щоденника залишаться.',
+          'Видалити',
+        );
+        if (!mounted || !confirmed) return;
+        _foodDb.removePersonal();
+      } else {
+        final picked = await FilePicker.pickFile(
+          type: FileType.custom,
+          allowedExtensions: ['json'],
+        );
+        final path = picked?.path;
+        if (!mounted || path == null) return;
+        final catalog = _foodDb.previewPersonal(File(path));
+        if (catalog.count == 0) {
+          throw const FormatException('Усі товари вже є в основній базі.');
+        }
+        final confirmed = await _confirm(
+          'Товарів у файлі після перевірки — ${catalog.count}. '
+          'Пропущено дублікатів — ${catalog.skipped}. '
+          'Імпорт замінить попередній персональний каталог '
+          'на цьому пристрої для всіх профілів.',
+          'Імпортувати',
+        );
+        if (!mounted || !confirmed) return;
+        _foodDb.replacePersonal(catalog);
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(remove ? 'Каталог видалено' : 'Товари імпортовано')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      final message = error is FormatException && error.source == null &&
+              error.message.isNotEmpty
+          ? error.message
+          : 'Не вдалося обробити файл. Перевірте формат UAFoodDB та доступ.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   void _verifyIntegrity() {
@@ -85,6 +160,47 @@ class _UAFoodDbSettingsScreenState extends State<UAFoodDbSettingsScreen> {
               ),
               value: _offlineOnly,
               onChanged: _toggleOfflineOnly,
+            ),
+          ),
+          const SizedBox(height: Dimens.spacing16),
+          AppCard(
+            padding: const EdgeInsets.all(Dimens.spacing16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Персональний каталог магазинів',
+                    style: theme.textTheme.titleMedium),
+                const SizedBox(height: Dimens.spacing8),
+                Text('Імпортовано товарів — ${_foodDb.personalCount}. '
+                    'Виберіть файл *.personal.json до 4 МіБ. '
+                    'Товари доступні в пошуку та сканері офлайн.'),
+                const SizedBox(height: Dimens.spacing8),
+                Wrap(
+                  spacing: Dimens.spacing8,
+                  children: [
+                    Semantics(
+                      identifier: 'import-personal-catalog',
+                      child: FilledButton.tonalIcon(
+                        onPressed: _busy || !_foodDb.isOpen
+                            ? null
+                            : () => _changePersonal(),
+                        icon: const Icon(Icons.upload_file),
+                        label: const Text('Імпортувати файл'),
+                      ),
+                    ),
+                    if (_foodDb.personalCount > 0)
+                      Semantics(
+                        identifier: 'remove-personal-catalog',
+                        child: TextButton(
+                          onPressed: _busy
+                              ? null
+                              : () => _changePersonal(remove: true),
+                          child: const Text('Видалити каталог'),
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: Dimens.spacing16),

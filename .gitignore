@@ -94,3 +94,8 @@ android/key.properties
 *.private.key
 !pubspec.lock
 !tools/fooddb/requirements.lock
+
+# Personal store imports and HTML snapshots
+*.personal.json
+*.personal.json.tmp
+local_only/

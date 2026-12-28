@@ -103,6 +103,61 @@ void main() {
       tmpDir.deleteSync(recursive: true);
     });
 
+    test('personal snapshot is isolated, searchable and replaceable', () {
+      final file = File(p.join(tmpDir.path, 'import.json'));
+      final item = {
+        'key': 'roshen-123',
+        'store': 'roshen',
+        'name': 'Тестові вафлі',
+        'barcode': '4823077614675',
+        'basis': 'per_100g',
+        'energy_kcal': 420,
+        'proteins': 5,
+        'fat': 20,
+        'carbohydrates': 55,
+      };
+      file.writeAsStringSync(jsonEncode({
+        'format': 'uafooddb.personal.v1',
+        'products': [
+          item,
+          item,
+          {...item, 'key': 'roshen-124', 'barcode': '4820024700016'},
+          {...item, 'key': 'silpo-123', 'store': 'silpo', 'barcode': null},
+        ],
+      }));
+      final preview = dataSource.previewPersonal(file);
+      expect(preview.count, 2);
+      expect(preview.skipped, 2);
+      expect(dataSource.personalCount, 0);
+      dataSource.replacePersonal(preview);
+      dataSource.replacePersonal(preview);
+      dataSource.openAtPath(p.join(tmpDir.path, 'uafooddb.sqlite'));
+      expect(dataSource.personalCount, 2);
+      expect(dataSource.getCatalogStats().totalProducts, 1);
+      expect(dataSource.findByBarcode('4823077614675')?.energyKcal, 420);
+      expect(dataSource.findByBarcode('4820024700016')?.id, 1);
+      expect(dataSource.findByCodeOrSlug('uadb:private-silpo-123'), isNotNull);
+      expect(dataSource.searchByText('вафл', limit: 1, offset: 1).single.slug,
+          'private-silpo-123');
+      expect(dataSource.searchByText('вафл', productKind: 'recipe'), isEmpty);
+      for (final bad in [
+        {...item, 'fat': -1},
+        {...item, 'barcode': '4823077614676'},
+        {...item, 'proteins': null},
+      ]) {
+        file.writeAsStringSync(jsonEncode({
+          'format': 'uafooddb.personal.v1',
+          'products': [item, bad],
+        }));
+        expect(() => dataSource.previewPersonal(file), throwsFormatException);
+        expect(dataSource.personalCount, 2);
+      }
+      dataSource.removePersonal();
+      dataSource.openAtPath(p.join(tmpDir.path, 'uafooddb.sqlite'));
+      expect(dataSource.personalCount, 0);
+      expect(dataSource.findByBarcode('4823077614675'), isNull);
+    });
+
     test('finds Ukrainian products via FTS5 with decimal comma/dot and synonyms', () {
       final hitsComma = dataSource.searchByText('яготинське 2,6%');
       final hitsDot = dataSource.searchByText('яготинське 2.6');
@@ -161,6 +216,11 @@ void main() {
           expect(stats.totalProducts, greaterThanOrEqualTo(7000));
           expect(stats.verifiedBarcodesCount, greaterThanOrEqualTo(6800));
           expect(stats.recipeCount, greaterThanOrEqualTo(30));
+
+          final cookies = ds.findByBarcode('4823077614675');
+          expect(cookies?.slug, 'off-4823077614675');
+          final beans = ds.searchByText('квасоля чилі', limit: 5);
+          expect(beans.map((item) => item.slug), contains('off-3083680090742'));
 
           final yahotyn = ds.searchByText('молоко яготин');
           expect(yahotyn, isNotEmpty);

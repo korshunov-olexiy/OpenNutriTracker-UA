@@ -179,3 +179,15 @@ def test_sqlite_fts5_all_14_ukrainian_control_queries(tmp_path: Path) -> None:
     bench = run_catalog_benchmark(stats.db_path)
     assert bench["barcode_p95_ms"] < 100.0
     assert bench["text_p95_ms"] < 200.0
+
+
+def test_brand_outranks_ingredient_match(tmp_path: Path) -> None:
+    products, sources = _sample_products()
+    milk, oil = products[:2]
+    milk.brand = "Промінь"
+    oil.ingredients_text_uk = "Промінь"
+    milk.ua_relevance_score = oil.ua_relevance_score
+    stats = SqliteCatalogBuilder().build([milk, oil], sources, tmp_path, compress=False)
+    with sqlite3.connect(stats.db_path) as conn:
+        results = search_catalog_fts5(conn, "промінь")
+    assert [item["slug"] for item in results] == [milk.slug, oil.slug]

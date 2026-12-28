@@ -39,7 +39,7 @@ def build_adapter_registry(config_dir: Path = CONFIG_DIR) -> dict[str, BaseSourc
     registry: dict[str, BaseSourceAdapter] = {
         "usda_foundation": UsdaFdcAdapter("foundation", dictionary_path=usda_dict),
         "usda_sr_legacy": UsdaFdcAdapter("sr_legacy", dictionary_path=usda_dict),
-        "openfoodfacts": OpenFoodFactsAdapter(),
+        "openfoodfacts": OpenFoodFactsAdapter(supplement=config_dir / "off_ukraine.jsonl"),
         "bls_4_0": BlsReferenceAdapter(),
         "ua_recipes": UkrainianRecipesAdapter(recipes_cfg),
         "silpo": SilpoAdapter(),

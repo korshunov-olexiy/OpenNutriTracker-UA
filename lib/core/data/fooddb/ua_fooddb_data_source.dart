@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/fooddb/ua_fooddb_models.dart';
+import 'package:opennutritracker/core/data/fooddb/ua_personal_catalog.dart';
 import 'package:opennutritracker/core/data/fooddb/ua_text_normalizer.dart';
 import 'package:opennutritracker/features/scanner/util/barcode_check_digit.dart';
 import 'package:path/path.dart' as p;
@@ -17,12 +18,39 @@ class UAFoodDbDataSource {
   static const bundledAssetGzPath = 'assets/fooddb/uafooddb.sqlite.gz';
   static const dbFilename = 'uafooddb.sqlite';
   static const versionMarkerFilename = 'uafooddb.asset_version';
-  static const currentBundledAssetVersion = '2026.12.27-r4';
+  static const currentBundledAssetVersion = '2026.12.28-r1';
 
   static final _log = Logger('UAFoodDbDataSource');
 
   Database? _db;
   String? _dbPath;
+
+  UAPersonalCatalog _personal = UAPersonalCatalog();
+  int get personalCount => _personal.count;
+  File get _personalFile =>
+      File(p.join(p.dirname(_dbPath!), 'stores.personal.json'));
+
+  UAPersonalCatalog previewPersonal(File file) {
+    final db = _db;
+    if (db == null) throw StateError('Catalog closed');
+    final codes = {
+      for (final row in db.select(
+        'SELECT barcode FROM product_barcodes WHERE checksum_valid = 1',
+      ))
+        (row['barcode'] as String).padLeft(14, '0'),
+    };
+    return UAPersonalCatalog.read(file, codes);
+  }
+
+  void replacePersonal(UAPersonalCatalog catalog) {
+    catalog.save(_personalFile);
+    _personal = catalog;
+  }
+
+  void removePersonal() {
+    if (_personalFile.existsSync()) _personalFile.deleteSync();
+    _personal = UAPersonalCatalog();
+  }
 
   bool get isOpen => _db != null;
   String? get dbPath => _dbPath;
@@ -34,11 +62,18 @@ class UAFoodDbDataSource {
     try {
       final integrity = db.select('PRAGMA integrity_check;').first.values.first;
       if (integrity != 'ok') {
-        db.dispose();
         throw StateError('UAFoodDB integrity_check failed: $integrity');
       }
       _db = db;
       _dbPath = filePath;
+      try {
+        if (_personalFile.existsSync()) {
+          _personal = previewPersonal(_personalFile);
+        }
+      } on Object catch (error) {
+        // A damaged personal file must not disable the public catalog.
+        _log.warning('Personal catalog unavailable: ${error.runtimeType}');
+      }
     } catch (_) {
       db.dispose();
       rethrow;
@@ -112,6 +147,7 @@ class UAFoodDbDataSource {
     _db?.dispose();
     _db = null;
     _dbPath = null;
+    _personal = UAPersonalCatalog();
   }
 
   Map<String, String> getCatalogMetadata() {
@@ -175,6 +211,10 @@ class UAFoodDbDataSource {
     final db = _db;
     if (db == null || code == null || code.trim().isEmpty) return null;
     final trimmed = code.trim();
+    final personal = _personal.bySlug(
+      trimmed.startsWith('uadb:') ? trimmed.substring(5) : trimmed,
+    );
+    if (personal != null) return personal;
     if (trimmed.startsWith('uadb:')) {
       final slug = trimmed.substring(5);
       final rows = db.select(
@@ -215,6 +255,11 @@ class UAFoodDbDataSource {
     final ftsMatch = UATextNormalizer.toSafeFts5Match(trimmed, prefixLast: true);
     if (ftsMatch.isEmpty) return const [];
 
+    final personal = productKind == null || productKind == 'packaged'
+        ? _personal.search(norm)
+        : const <UAFoodProduct>[];
+    final page = personal.skip(offset).take(limit).toList();
+    if (page.length == limit) return page;
     final kindClause = productKind != null ? 'AND v.product_kind = ?' : '';
     final params = <Object?>[
       ftsMatch,
@@ -222,14 +267,14 @@ class UAFoodDbDataSource {
       norm,
       norm,
       norm,
-      limit,
-      offset,
+      limit - page.length,
+      offset > personal.length ? offset - personal.length : 0,
     ];
 
     final rows = db.select(
       '''
       SELECT v.*,
-             bm25(products_fts, 12.0, 8.0, 7.0, 2.0, 2.0, 0.4, 15.0) AS rank_score
+             bm25(products_fts, 0.0, 12.0, 8.0, 7.0, 2.0, 2.0, 0.4, 15.0) AS rank_score
       FROM products_fts
       JOIN product_summary_v v ON v.id = products_fts.product_id
       WHERE products_fts MATCH ?
@@ -247,7 +292,7 @@ class UAFoodDbDataSource {
       params,
     );
 
-    return rows.map((row) => _hydrateProduct(db, row)).toList(growable: false);
+    return [...page, for (final row in rows) _hydrateProduct(db, row)];
   }
 
   /// Instant indexed barcode lookup (target p95 <= 100ms, typically < 2ms).
@@ -262,6 +307,8 @@ class UAFoodDbDataSource {
     if (db == null) return const [];
     final cleaned = rawBarcode.trim().replaceAll(RegExp(r'[\s\-]+'), '');
     if (cleaned.isEmpty) return const [];
+    final personal = _personal.byBarcode(cleaned);
+    if (personal != null) return [personal];
 
     final rows = db.select(
       '''
