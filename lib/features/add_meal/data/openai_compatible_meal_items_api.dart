@@ -84,7 +84,8 @@ class OpenAiCompatibleMealItemsApi implements MealItemsApi {
     'https://openrouter.ai/api/v1/chat/completions',
   );
 
-  static const _maxTokens = 1024;
+  static const defaultMaxTokens = 1024;
+  static const _maxTokens = defaultMaxTokens;
 
   static const defaultTimeout = Duration(seconds: 20);
 
@@ -130,6 +131,8 @@ class OpenAiCompatibleMealItemsApi implements MealItemsApi {
 
   final Duration timeout;
 
+  final int maxTokens;
+
   /// What running out of [timeout] means here.
   ///
   /// A parameter for the same reason [failureFor] is one: the fact is
@@ -157,6 +160,7 @@ class OpenAiCompatibleMealItemsApi implements MealItemsApi {
     this.timeout = defaultTimeout,
     this.timeoutFailure = MealInterpreterFailure.transient,
     this.reasoningOff = false,
+    this.maxTokens = defaultMaxTokens,
   });
 
   /// The OpenRouter configuration, named so call sites read as intent rather
@@ -192,7 +196,7 @@ class OpenAiCompatibleMealItemsApi implements MealItemsApi {
       // one that must not think is told so.
       'max_tokens': toolChoice == ToolChoiceMode.unforced && broker != null
           ? 4 * _maxTokens
-          : _maxTokens,
+          : maxTokens,
       if (reasoningOff) 'reasoning': {'enabled': false},
       // No top-level `system` field here: the OpenAI-compatible shape wants
       // it as the first message.

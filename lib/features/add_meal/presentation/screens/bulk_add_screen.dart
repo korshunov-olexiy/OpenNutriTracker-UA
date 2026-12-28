@@ -178,6 +178,11 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
     if (provider == AiProvider.ownServer) {
       return await _ownServerDestination(storage);
     }
+    if (provider == AiProvider.gemini) {
+      final modelId = await storage.readModel(provider: provider);
+      if (modelId == null) return null;
+      return (provider: provider, name: 'Google');
+    }
     final model = AiModelCatalogue.resolve(
       provider,
       await storage.readModel(provider: provider),
@@ -1606,6 +1611,7 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
       // No placeholder: a direct path has no serving vendor to name, so this
       // string is flat where OpenRouter's is parameterised.
       AiProvider.openai => S.of(context).bulkAddPhotoDisclosureOpenAI,
+      AiProvider.gemini => S.of(context).bulkAddPhotoDisclosureGemini,
       // The address, and nothing beyond it. Not "no third party receives it",
       // however tempting: the app cannot tell a local runtime from a
       // self-hosted proxy forwarding to OpenAI, and #732 ruled those out of

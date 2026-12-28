@@ -45,6 +45,10 @@ import 'package:opennutritracker/features/add_meal/domain/meal_items_api.dart';
 /// ceiling.
 const ownServerTimeout = Duration(seconds: 120);
 
+/// Timeout for Google Gemini API requests (gives Gemini 2.5 thinking models
+/// headroom on food photos without waiting as long as a cold local runtime).
+const geminiTimeout = Duration(seconds: 45);
+
 /// How long a setup-time probe waits for an endpoint the user just typed.
 ///
 /// **Defined as [ownServerTimeout] rather than as its own number, and that
@@ -135,6 +139,19 @@ MealItemsApi mealItemsApiFor(
       key,
       model: modelId,
       timeout: timeout ?? OpenAiMealItemsApi.defaultTimeout,
+    ),
+    // Google AI Studio's OpenAI-compatible Gemini endpoint. Requires named
+    // function tool_choice and body-based API_KEY_INVALID auth detection, plus
+    // a 4x token budget so Gemini 2.5 thinking models never truncate tool JSON.
+    AiProvider.gemini => OpenAiCompatibleMealItemsApi(
+      client,
+      key,
+      model: modelId,
+      endpoint: geminiChatCompletionsEndpoint,
+      toolChoice: ToolChoiceMode.namedFunction,
+      failureFromBody: geminiFailureFromBody,
+      timeout: timeout ?? geminiTimeout,
+      maxTokens: 4 * OpenAiCompatibleMealItemsApi.defaultMaxTokens,
     ),
     // The user's own address and no broker. How hard to insist on the tool
     // call depends on what answers there — see [ownServerToolChoice].

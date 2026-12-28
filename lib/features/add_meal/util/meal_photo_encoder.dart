@@ -39,7 +39,7 @@ enum MealPhotoFormat {
   /// rather than inherit whichever answer a wildcard happened to give it.
   static MealPhotoFormat forProvider(AiProvider provider) => switch (provider) {
     AiProvider.anthropic || AiProvider.openrouter || AiProvider.openai => webp,
-    AiProvider.ownServer => jpeg,
+    AiProvider.gemini || AiProvider.ownServer => jpeg,
   };
 }
 

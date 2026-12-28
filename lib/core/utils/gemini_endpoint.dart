@@ -1,6 +1,45 @@
 /// Google's OpenAI-compatible Gemini endpoint, which people reach through
-/// "your own server" (#1253, #1257).
+/// the dedicated Gemini provider or "your own server" (#1253, #1257).
 const geminiOpenAiCompatibleHost = 'generativelanguage.googleapis.com';
+
+/// Chat completions endpoint for Google AI Studio's OpenAI-compatible Gemini API.
+final geminiChatCompletionsEndpoint = Uri.parse(
+  'https://$geminiOpenAiCompatibleHost/v1beta/openai/chat/completions',
+);
+
+/// Model listing endpoint for Google AI Studio's OpenAI-compatible Gemini API.
+final geminiModelsEndpoint = Uri.parse(
+  'https://$geminiOpenAiCompatibleHost/v1beta/openai/models',
+);
+
+/// Normalizes model IDs returned by Google Gemini's `/models` endpoint:
+/// strips any leading `models/` prefix, removes duplicates while keeping order,
+/// and filters out non-chat models (embeddings, image/video/audio generators)
+/// unless filtering would empty the list.
+List<String> normalizeGeminiModelIds(List<String> rawIds) {
+  final normalized = <String>[];
+  final seen = <String>{};
+  for (final raw in rawIds) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) continue;
+    final id = trimmed.startsWith('models/')
+        ? trimmed.substring('models/'.length)
+        : trimmed;
+    if (id.isNotEmpty && seen.add(id)) {
+      normalized.add(id);
+    }
+  }
+  final chatCapable = normalized.where((id) {
+    final lower = id.toLowerCase();
+    return !lower.contains('embedding') &&
+        lower != 'aqa' &&
+        !lower.startsWith('imagen-') &&
+        !lower.startsWith('veo-') &&
+        !lower.startsWith('lyria-') &&
+        !lower.contains('-tts');
+  }).toList();
+  return chatCapable.isNotEmpty ? chatCapable : normalized;
+}
 
 /// Whether [endpoint] is Google's hosted Gemini API rather than a server the
 /// user runs.

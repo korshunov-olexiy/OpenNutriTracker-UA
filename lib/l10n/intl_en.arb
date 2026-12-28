@@ -1858,5 +1858,18 @@
   "removeIngredientLabel": "Remove ingredient",
   "@removeIngredientLabel": {
     "description": "Tooltip and screen reader label of the delete button on a recipe ingredient row."
+  },
+  "aiAssistDisclosureGemini": "With a key saved, the text you type on the bulk-add screen — and any photo you have it read there — is sent to Google's Gemini API. On Google's free tier, Google may use what you send to improve its products and models; on paid tiers, and in the EEA, Switzerland and the UK, Google only logs it temporarily to detect abuse.",
+  "bulkAddPhotoDisclosureGemini": "Your photo will be sent to Google's Gemini API to identify the foods in it.",
+  "aiAssistGeminiKeyRequiredLabel": "Enter your Google Gemini API key.",
+  "aiAssistGeminiEnterKeyForModelsHint": "Enter your Google AI Studio API key above to load the available Gemini models.",
+  "aiAssistGeminiModelsRejectedLabel": "Google Gemini rejected the request. Check your API key and try again.",
+  "aiAssistGeminiAvailableModelsLabel": "Available models ({count})",
+  "@aiAssistGeminiAvailableModelsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

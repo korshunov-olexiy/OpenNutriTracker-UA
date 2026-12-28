@@ -6,6 +6,7 @@ import 'package:opennutritracker/core/presentation/ai_assist_summary.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/core/utils/ai_model_catalogue.dart';
 import 'package:opennutritracker/core/utils/ai_model_list_api.dart';
+import 'package:opennutritracker/core/utils/gemini_endpoint.dart';
 import 'package:opennutritracker/core/utils/plaintext_destination_guard.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/probe_ai_endpoint_usecase.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/run_ai_endpoint_probe_usecase.dart';
@@ -123,11 +124,19 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
   /// on. See [_endpointCommitted] for why that moment and no other.
   final _endpointFocus = FocusNode();
 
+  /// Watched for [AiProvider.gemini] so leaving the key field after pasting
+  /// or typing an API key loads the real Gemini model list automatically.
+  final _apiKeyFocus = FocusNode();
+
   /// Where a refused OK sends the user. #1364: the refusal sat below the
   /// fold with the keyboard up, so OK looked like it did nothing.
   final _modelFocus = FocusNode();
   final _endpointFieldKey = GlobalKey();
   final _modelFieldKey = GlobalKey();
+
+  Timer? _geminiModelsDebounce;
+  String? _lastGeminiFetchedKey;
+  String? _keyError;
 
   bool _loading = true;
   bool _changed = false;
@@ -274,6 +283,7 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     // opened to change the theme. #738.
     _load();
     _endpointFocus.addListener(_onEndpointFocusChanged);
+    _apiKeyFocus.addListener(_onApiKeyFocusChanged);
   }
 
   /// The second half of [_revealRefusal]. OK pressed with the keyboard down
@@ -312,8 +322,13 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     if (!_endpointFocus.hasFocus) _endpointCommitted();
   }
 
+  void _onApiKeyFocusChanged() {
+    if (!_apiKeyFocus.hasFocus) _geminiKeyCommitted();
+  }
+
   @override
   void dispose() {
+    _geminiModelsDebounce?.cancel();
     _apiKeyController.dispose();
     _endpointController.dispose();
     _modelController.dispose();
@@ -322,6 +337,8 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     // field and the listener answers by calling setState on a dead State.
     _endpointFocus.removeListener(_onEndpointFocusChanged);
     _endpointFocus.dispose();
+    _apiKeyFocus.removeListener(_onApiKeyFocusChanged);
+    _apiKeyFocus.dispose();
     _modelFocus.dispose();
     _ownedModelList?.close();
     super.dispose();
@@ -395,6 +412,9 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
       _modelIds = null;
       _modelListFailure = null;
       _modelListHost = null;
+      _keyError = null;
+      _lastGeminiFetchedKey = null;
+      _geminiModelsDebounce?.cancel();
       // The other half of the supersede above, and easy to leave out: a
       // request abandoned across the reload no longer turns this off itself,
       // and left set it disables the button for the rest of the dialog's
@@ -508,13 +528,95 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
 
   /// A key typed with an address in the field belongs to that server; one
   /// typed before there is an address binds to the first one it is sent to.
+  ///
+  /// For [AiProvider.gemini], typing or pasting an API key triggers a debounced
+  /// fetch of the real available models from Google's `/models` endpoint.
   void _keyTyped(String key) {
+    final trimmed = key.trim();
+    if (_keyError != null) {
+      setState(() => _keyError = null);
+    }
+    if (_provider == AiProvider.gemini) {
+      _geminiModelsDebounce?.cancel();
+      if (trimmed.isEmpty) {
+        setState(() {
+          _modelsGeneration++;
+          _fetchingModels = false;
+          _modelIds = null;
+          _modelListFailure = null;
+          _lastGeminiFetchedKey = null;
+        });
+        return;
+      }
+      // Auto-load after a short debounce once the user pastes/types a real key
+      // (Google AI Studio keys are ~39 chars; shorter test keys can still be
+      // loaded immediately via submit, unfocus, or the Load models button).
+      if (trimmed.length >= 10 && trimmed != _lastGeminiFetchedKey) {
+        _geminiModelsDebounce = Timer(const Duration(milliseconds: 500), () {
+          if (!mounted || _provider != AiProvider.gemini) return;
+          if (_apiKeyController.text.trim() != trimmed) return;
+          if (trimmed == _lastGeminiFetchedKey) return;
+          unawaited(_loadGeminiModels());
+        });
+      }
+      return;
+    }
     final address = _endpointController.text.trim();
     _typedKeyServer =
-        key.trim().isEmpty ||
+        trimmed.isEmpty ||
             AiCredentialStorage.resolveEndpoint(address) == null
         ? null
         : address;
+  }
+
+  /// Fired when focus leaves the API key field for [AiProvider.gemini].
+  void _geminiKeyCommitted() {
+    if (!mounted || _provider != AiProvider.gemini) return;
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final trimmed = _apiKeyController.text.trim();
+    if (trimmed.isEmpty || trimmed == _lastGeminiFetchedKey) return;
+    _geminiModelsDebounce?.cancel();
+    unawaited(_loadGeminiModels());
+  }
+
+  /// Fetches the live model list from Google Gemini using the typed (or stored)
+  /// API key.
+  Future<void> _loadGeminiModels() async {
+    _geminiModelsDebounce?.cancel();
+    final s = S.of(context);
+    final typedKey = _apiKeyController.text.trim();
+    final apiKey = typedKey.isNotEmpty
+        ? typedKey
+        : await widget.storage.readApiKey(provider: AiProvider.gemini);
+    if (!mounted || _provider != AiProvider.gemini) return;
+    if (apiKey == null || apiKey.isEmpty) {
+      setState(() => _keyError = s.aiAssistGeminiKeyRequiredLabel);
+      return;
+    }
+    if (_fetchingModels && apiKey == _lastGeminiFetchedKey) return;
+
+    final generation = ++_modelsGeneration;
+    setState(() {
+      _fetchingModels = true;
+      _keyError = null;
+      _modelIds = null;
+      _modelListFailure = null;
+      _modelListHost = geminiOpenAiCompatibleHost;
+      _lastGeminiFetchedKey = apiKey;
+    });
+
+    final result = await _modelList.list(geminiModelsEndpoint, apiKey: apiKey);
+    if (!mounted || generation != _modelsGeneration || _provider != AiProvider.gemini) {
+      return;
+    }
+    final ids = result.failure == null
+        ? normalizeGeminiModelIds(result.ids)
+        : null;
+    setState(() {
+      _fetchingModels = false;
+      _modelIds = ids;
+      _modelListFailure = result.failure;
+    });
   }
 
   /// The user has finished with the address field.
@@ -827,6 +929,35 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
       }
     }
 
+    if (provider == AiProvider.gemini) {
+      final typedKey = _apiKeyController.text.trim();
+      final model = _modelController.text.trim();
+      if (typedKey.isNotEmpty || model.isNotEmpty || _configured || _hasKey) {
+        final keyError = (!_hasKey && typedKey.isEmpty)
+            ? s.aiAssistGeminiKeyRequiredLabel
+            : null;
+        final modelError = model.isEmpty ? s.aiAssistModelRequiredLabel : null;
+        if (keyError != null || modelError != null) {
+          setState(() {
+            _keyError = keyError;
+            _modelError = modelError;
+          });
+          if (modelError != null) _revealRefusal(false);
+          return;
+        }
+        if (!await _agreedBeforeAnythingIsStored(provider)) return;
+        if (await widget.storage.writeGeminiConfiguration(
+          apiKey: typedKey.isEmpty ? null : typedKey,
+          model: model,
+        )) {
+          changed = true;
+        }
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop(changed);
+      return;
+    }
+
     final typed = _apiKeyController.text.trim();
     if (typed.isNotEmpty) {
       // The own-server branch above has already asked, and asking is
@@ -903,7 +1034,11 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     }
     // Written only once the answer is yes, so a dismissed screen leaves no
     // trace of having been shown.
-    await widget.storage.setTermsAccepted(true, endpoint: endpoint);
+    await widget.storage.setTermsAccepted(
+      true,
+      provider: provider,
+      endpoint: endpoint,
+    );
     return true;
   }
 
@@ -945,7 +1080,11 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
           typedEndpoint: endpoint ?? '',
         );
         if (!agreed) return;
-        await widget.storage.setTermsAccepted(true, endpoint: endpoint);
+        await widget.storage.setTermsAccepted(
+          true,
+          provider: provider,
+          endpoint: endpoint,
+        );
       }
     }
     await widget.storage.setEnabled(value);
@@ -984,6 +1123,7 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     AiProvider.anthropic => 'Anthropic',
     AiProvider.openrouter => 'OpenRouter',
     AiProvider.openai => 'OpenAI',
+    AiProvider.gemini => 'Google Gemini',
     // The only one that is not a brand, so the only one that is localized.
     // **Never "local"**: that word is simultaneously what the ecosystem calls
     // Ollama and what a user reads as *on my phone* — the claim reserved for
@@ -1164,7 +1304,13 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
                         identifier: 'ai-assist-key-field',
                         child: TextField(
                           controller: _apiKeyController,
+                          focusNode: _apiKeyFocus,
                           onChanged: _keyTyped,
+                          onSubmitted: (_) {
+                            if (_provider == AiProvider.gemini) {
+                              unawaited(_loadGeminiModels());
+                            }
+                          },
                           autocorrect: false,
                           enableSuggestions: false,
                           obscureText: true,
@@ -1172,6 +1318,7 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
                             labelText: s.aiAssistKeyFieldLabel(
                               _providerName(context, _provider),
                             ),
+                            errorText: _keyError,
                             border: const OutlineInputBorder(),
                           ),
                         ),
@@ -1284,7 +1431,10 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
         // a model pick and the enabled toggle are also changes someone may
         // want to keep, and they are already written by the time they set it.
         if (!_loading &&
-            (!_hasKey || _provider == AiProvider.ownServer || _changed))
+            (!_hasKey ||
+                _provider == AiProvider.ownServer ||
+                _provider == AiProvider.gemini ||
+                _changed))
           Semantics(
             identifier: 'ai-assist-save-key',
             child: TextButton(onPressed: _save, child: Text(s.dialogOKLabel)),
@@ -1339,7 +1489,9 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
     return switch (_modelListFailure) {
       AiModelListFailure.unreachable => s.aiAssistModelsUnreachableLabel(host),
       AiModelListFailure.insecureDestination => s.aiAssistModelsInsecureLabel,
-      AiModelListFailure.rejected => s.aiAssistModelsRejectedLabel(host),
+      AiModelListFailure.rejected => _provider == AiProvider.gemini
+          ? s.aiAssistGeminiModelsRejectedLabel
+          : s.aiAssistModelsRejectedLabel(host),
       // A list did come back. Only its being empty is worth a sentence — a
       // list with entries in it speaks for itself, in the picker below.
       null => _modelIds != null && _modelIds!.isEmpty
@@ -1555,22 +1707,23 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
   Widget _buildModelSection(BuildContext context, S s, ThemeData theme) {
     final models = AiModelCatalogue.forProvider(_provider);
     if (models.isEmpty) {
+      final isGemini = _provider == AiProvider.gemini;
       // No curated list, so nothing measured to say about what the user
-      // pulled. #738: no *Recommended*, no row notes, and no `servedBy` —
-      // that line asserts a guarantee about a third party, and the whole
-      // point here is that there is not one.
-      //
-      // **The field comes first and never goes away.** #757 adds a fetch, and
-      // the fetch has a real failure mode — settings opened while the server
-      // is asleep, on another network, or behind a VPN that is off. A dialog
-      // that could only offer what it can reach would be unconfigurable
-      // exactly when someone is setting it up ahead of time, so the list
-      // fills this field in rather than replacing it: one value, typed or
-      // picked, and the picker is an input method for it rather than a rival.
+      // pulled (ownServer) or which models Google exposes to their key (gemini).
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _label(theme, s.aiAssistModelLabel),
+          if (isGemini && _modelIds == null && !_fetchingModels && _modelListFailure == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                s.aiAssistGeminiEnterKeyForModelsHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           Semantics(
             identifier: 'ai-assist-model-field',
             child: TextField(
@@ -1580,7 +1733,7 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
               autocorrect: false,
               decoration: InputDecoration(
                 labelText: s.aiAssistModelFieldLabel,
-                hintText: 'gemma3:4b',
+                hintText: isGemini ? 'gemini-2.5-flash' : 'gemma3:4b',
                 errorText: _modelError,
                 border: const OutlineInputBorder(),
               ),
@@ -1591,15 +1744,13 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
             ),
           ),
           // The **only** control that starts a fetch, alongside finishing with
-          // the address field. Never on open, never on a provider switch,
-          // never on a timer. #738.
+          // the address field (ownServer) or entering an API key (gemini).
           Semantics(
             identifier: 'ai-assist-load-models',
             child: TextButton.icon(
-              onPressed: _fetchingModels ? null : _loadModels,
-              // The spinner replaces the icon rather than sitting beside it,
-              // so waiting does not add a widget to a Row that already has to
-              // survive 2x German on a 320px phone.
+              onPressed: _fetchingModels
+                  ? null
+                  : (isGemini ? _loadGeminiModels : _loadModels),
               icon: _fetchingModels
                   ? const SizedBox.square(
                       dimension: 16,
@@ -1619,42 +1770,87 @@ class _AiAssistDialogState extends State<AiAssistDialog> {
                 ),
               ),
             ),
-          // A **dropdown**, not a row per model: an Ollama host with twenty
-          // pulled models would otherwise push the disclosure and the OK
-          // button off a phone screen, and this dialog has already overflowed
-          // once for less. One entry is an ordinary list here rather than a
-          // special case — llama.cpp serves exactly the one file it was
-          // started with, so a single-element reply is the normal shape and
-          // gets the ordinary picker.
           if (_modelIds case final ids? when ids.isNotEmpty)
-            Semantics(
-              identifier: 'ai-assist-model-picker',
-              child: DropdownButton<String>(
-                // Long ids ellipsize instead of overflowing the dialog.
-                isExpanded: true,
-                hint: Text(s.aiAssistPickModelLabel),
-                // Null rather than a guess when the field holds something the
-                // server did not offer: a typed id is still a valid answer,
-                // and `DropdownButton` asserts on a value that is not in its
-                // items.
-                value: ids.contains(_modelController.text)
-                    ? _modelController.text
-                    : null,
-                items: [
-                  for (final id in ids)
-                    DropdownMenuItem(
-                      value: id,
-                      child: Text(
-                        id,
-                        style: theme.textTheme.bodyMedium,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+            if (isGemini)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      s.aiAssistGeminiAvailableModelsLabel(ids.length),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  ),
+                  Semantics(
+                    identifier: 'ai-assist-model-picker',
+                    child: Container(
+                      constraints: const BoxConstraints(maxHeight: 220),
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (final id in ids)
+                              // ignore: deprecated_member_use
+                              RadioListTile<String>(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                ),
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                title: Text(
+                                  id,
+                                  style: theme.textTheme.bodyMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                value: id,
+                                // ignore: deprecated_member_use
+                                groupValue: _modelController.text.trim(),
+                                // ignore: deprecated_member_use
+                                onChanged: (value) =>
+                                    value == null ? null : _pickModel(value),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
-                onChanged: (id) => id == null ? null : _pickModel(id),
+              )
+            else
+              Semantics(
+                identifier: 'ai-assist-model-picker',
+                child: DropdownButton<String>(
+                  // Long ids ellipsize instead of overflowing the dialog.
+                  isExpanded: true,
+                  hint: Text(s.aiAssistPickModelLabel),
+                  value: ids.contains(_modelController.text)
+                      ? _modelController.text
+                      : null,
+                  items: [
+                    for (final id in ids)
+                      DropdownMenuItem(
+                        value: id,
+                        child: Text(
+                          id,
+                          style: theme.textTheme.bodyMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (id) => id == null ? null : _pickModel(id),
+                ),
               ),
-            ),
         ],
       );
     }

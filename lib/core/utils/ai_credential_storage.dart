@@ -12,6 +12,11 @@ enum AiProvider {
   openrouter,
   openai,
 
+  /// Google Gemini via Google AI Studio's OpenAI-compatible endpoint.
+  /// Its model list is fetched live after the user enters their API key,
+  /// so both a key and a selected model are required.
+  gemini,
+
   /// A server the user runs — Ollama, LM Studio, llama.cpp, vLLM — reached at
   /// an address they supply.
   ///
@@ -666,6 +671,7 @@ class AiCredentialStorage {
     AiProvider.anthropic ||
     AiProvider.openrouter ||
     AiProvider.openai => apiKey != null,
+    AiProvider.gemini => apiKey != null && modelId != null,
     // **And the model**, which is where #738's "the model is part of what
     // configured means here" is finally enforced rather than asserted. The
     // three hosted providers fall back to a curated default; this one has no
@@ -756,6 +762,40 @@ class AiCredentialStorage {
       }
       if (trimmedModel != await readModel(provider: target)) {
         await _writeModelLocked(trimmedModel, target);
+        changed = true;
+      }
+      return changed;
+    });
+  }
+
+  /// Stores [AiProvider.gemini]'s model (and optional new [apiKey]) atomically
+  /// under the configuration lock so the slot never holds a key without a model.
+  Future<bool> writeGeminiConfiguration({
+    String? apiKey,
+    required String model,
+  }) async {
+    final trimmedModel = model.trim();
+    final trimmedKey = apiKey?.trim();
+    if (trimmedModel.isEmpty) return false;
+
+    return _probeConfigurationLock.synchronized(() async {
+      final hasKey =
+          (trimmedKey != null && trimmedKey.isNotEmpty) ||
+          await readApiKey(provider: AiProvider.gemini) != null;
+      if (!hasKey) return false;
+
+      var changed = false;
+      if (trimmedKey != null && trimmedKey.isNotEmpty) {
+        await _storage.write(
+          key: _slotTag(AiProvider.gemini),
+          value: trimmedKey,
+        );
+        await _storage.write(key: _enabledTag, value: 'true');
+        changed = true;
+      }
+      if (trimmedModel != await readModel(provider: AiProvider.gemini)) {
+        await _writeModelLocked(trimmedModel, AiProvider.gemini);
+        await _storage.write(key: _enabledTag, value: 'true');
         changed = true;
       }
       return changed;
@@ -1308,24 +1348,32 @@ class AiCredentialStorage {
   ///
   /// [endpoint] is the address the agreement was shown for. When it is
   /// Google's Gemini API the screen named Google, and that is recorded too.
-  Future<void> setTermsAccepted(bool accepted, {String? endpoint}) async {
+  Future<void> setTermsAccepted(
+    bool accepted, {
+    AiProvider? provider,
+    String? endpoint,
+  }) async {
     await _storage.write(
       key: _termsAcceptedTag,
       value: accepted ? 'true' : 'false',
     );
     if (!accepted) {
       await _storage.delete(key: _googleTermsAcceptedTag);
-    } else if (_isGeminiAddress(endpoint)) {
+    } else if (provider == AiProvider.gemini || _isGeminiAddress(endpoint)) {
       await _storage.write(key: _googleTermsAcceptedTag, value: 'true');
     }
   }
 
-  /// False only for an own-server address at Google's Gemini API with no
-  /// agreement on file that was given over the paragraph naming Google.
+  /// False only for Google's Gemini API (dedicated provider or own-server at
+  /// Google's host) with no agreement on file given over the paragraph naming
+  /// Google.
   ///
   /// Every other destination is untouched by this, so no agreement anyone
   /// gave for one of them can be withdrawn by it.
   Future<bool> _googleTermsHold(AiProvider provider, String? endpoint) async {
+    if (provider == AiProvider.gemini) {
+      return await _storage.read(key: _googleTermsAcceptedTag) == 'true';
+    }
     if (provider != AiProvider.ownServer || !_isGeminiAddress(endpoint)) {
       return true;
     }

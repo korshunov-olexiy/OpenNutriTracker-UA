@@ -1397,5 +1397,18 @@
   "logTrayLogFailedLabel": "Не вдалося записати ці позиції. Спробуйте ще раз.",
   "calendarPreviousMonthLabel": "Попередній місяць",
   "calendarNextMonthLabel": "Наступний місяць",
-  "removeIngredientLabel": "Видалити інгредієнт"
+  "removeIngredientLabel": "Видалити інгредієнт",
+  "aiAssistDisclosureGemini": "Зі збереженим ключем текст, який ви вводите на екрані додавання кількох позицій — і будь-яке фото, яке ви там зчитуєте — надсилається до Google Gemini API. На безкоштовному тарифі Google може використовувати надіслане для покращення продуктів і моделей, а на платному тарифі та в ЄЕЗ, Швейцарії й Великій Британії — лише тимчасово логувати для виявлення зловживань.",
+  "bulkAddPhotoDisclosureGemini": "Ваше фото буде надіслано до Google Gemini API для розпізнавання страв на ньому.",
+  "aiAssistGeminiKeyRequiredLabel": "Введіть ваш ключ API Google Gemini.",
+  "aiAssistGeminiEnterKeyForModelsHint": "Введіть ключ API Google AI Studio вище, щоб завантажити список доступних моделей Gemini.",
+  "aiAssistGeminiModelsRejectedLabel": "Google Gemini відхилив запит. Перевірте ключ API та спробуйте ще раз.",
+  "aiAssistGeminiAvailableModelsLabel": "Доступні моделі ({count})",
+  "@aiAssistGeminiAvailableModelsLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

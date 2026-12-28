@@ -233,6 +233,7 @@ abstract final class AiModelCatalogue {
     AiProvider.anthropic => anthropic,
     AiProvider.openrouter => openrouter,
     AiProvider.openai => openai,
+    AiProvider.gemini => const [],
     AiProvider.ownServer => const [],
   };
 
