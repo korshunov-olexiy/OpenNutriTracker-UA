@@ -342,7 +342,8 @@ class UAFoodProduct extends Equatable {
       name: displayNameUk,
       brands: brandName,
       url: null,
-      mealQuantity: (netWeightG ?? netVolumeMl)?.toString(),
+      // Only suggest an entire package in the units printed on the nutrition panel.
+      mealQuantity: (unit == 'ml' ? netVolumeMl : netWeightG)?.toString(),
       mealUnit: unit,
       servingQuantity: defaultPortion?.gramWeight ?? defaultPortion?.mlVolume,
       servingUnit: unit,

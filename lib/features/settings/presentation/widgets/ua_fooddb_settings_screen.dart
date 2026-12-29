@@ -8,6 +8,7 @@ import 'package:opennutritracker/core/data/fooddb/ua_offline_mode_controller.dar
 import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/settings/presentation/widgets/ua_retail_review_screen.dart';
 
 /// Settings → UAFoodDB: displays local Ukrainian offline food catalog status,
 /// lets the user toggle strict Offline-Only mode, inspect open-license
@@ -83,20 +84,27 @@ class _UAFoodDbSettingsScreenState extends State<UAFoodDbSettingsScreen> {
         );
         final path = picked?.path;
         if (!mounted || path == null) return;
-        final catalog = _foodDb.previewPersonal(File(path));
-        if (catalog.count == 0) {
-          throw const FormatException('Усі товари вже є в основній базі.');
+        final catalog = await _foodDb.previewPersonalAsync(File(path));
+        try {
+          if (!mounted) return;
+          if (catalog.count == 0) {
+            throw const FormatException('Усі товари вже є в основній базі.');
+          }
+          final confirmed = await _confirm(
+            'Товарів із КБЖВ — ${catalog.count}. '
+            'Окремих назв для перевірки — ${catalog.pending}. '
+            'Пропущено дублікатів — ${catalog.skipped}. '
+            'Імпорт замінить попередній персональний каталог '
+            'на цьому пристрої для всіх профілів.',
+            'Імпортувати',
+          );
+          if (!mounted || !confirmed) return;
+          _foodDb.replacePersonal(catalog);
+        } finally {
+          catalog.close();
         }
-        final confirmed = await _confirm(
-          'Товарів у файлі після перевірки — ${catalog.count}. '
-          'Пропущено дублікатів — ${catalog.skipped}. '
-          'Імпорт замінить попередній персональний каталог '
-          'на цьому пристрої для всіх профілів.',
-          'Імпортувати',
-        );
-        if (!mounted || !confirmed) return;
-        _foodDb.replacePersonal(catalog);
       }
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(remove ? 'Каталог видалено' : 'Товари імпортовано')),
       );
@@ -172,8 +180,8 @@ class _UAFoodDbSettingsScreenState extends State<UAFoodDbSettingsScreen> {
                     style: theme.textTheme.titleMedium),
                 const SizedBox(height: Dimens.spacing8),
                 Text('Імпортовано товарів — ${_foodDb.personalCount}. '
-                    'Виберіть файл *.personal.json до 4 МіБ. '
-                    'Товари доступні в пошуку та сканері офлайн.'),
+                    'Виберіть файл *.personal.json до 24 МіБ. '
+                    'Пошук за штрихкодом доступний для товарів із GTIN.'),
                 const SizedBox(height: Dimens.spacing8),
                 Wrap(
                   spacing: Dimens.spacing8,
@@ -188,7 +196,19 @@ class _UAFoodDbSettingsScreenState extends State<UAFoodDbSettingsScreen> {
                         label: const Text('Імпортувати файл'),
                       ),
                     ),
-                    if (_foodDb.personalCount > 0)
+                    if (_foodDb.reviewCount > 0)
+                      Semantics(
+                        identifier: 'open-retail-review',
+                        child: TextButton(
+                          onPressed: _busy ? null : () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => UARetailReviewScreen(catalog: _foodDb),
+                            ),
+                          ),
+                          child: Text('Назви для перевірки (${_foodDb.reviewCount})'),
+                        ),
+                      ),
+                    if (_foodDb.personalCount > 0 || _foodDb.reviewCount > 0)
                       Semantics(
                         identifier: 'remove-personal-catalog',
                         child: TextButton(

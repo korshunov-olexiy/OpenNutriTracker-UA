@@ -27,28 +27,48 @@ class UAFoodDbDataSource {
 
   UAPersonalCatalog _personal = UAPersonalCatalog();
   int get personalCount => _personal.count;
+  int get reviewCount => _personal.pending;
+  List<({String title, String source})> reviewPage(String query, int offset) =>
+      _personal.reviewPage(query, offset);
   File get _personalFile =>
+      File(p.join(p.dirname(_dbPath!), 'stores.personal.sqlite'));
+  File get _oldPersonal =>
       File(p.join(p.dirname(_dbPath!), 'stores.personal.json'));
 
-  UAPersonalCatalog previewPersonal(File file) {
+  Set<String> _publicCodes() {
     final db = _db;
     if (db == null) throw StateError('Catalog closed');
-    final codes = {
+    return {
       for (final row in db.select(
         'SELECT barcode FROM product_barcodes WHERE checksum_valid = 1',
       ))
         (row['barcode'] as String).padLeft(14, '0'),
     };
-    return UAPersonalCatalog.read(file, codes);
   }
 
+  UAPersonalCatalog previewPersonal(File file) =>
+      UAPersonalCatalog.prepare(file, _publicCodes(), _personalFile.parent);
+
+  Future<UAPersonalCatalog> previewPersonalAsync(File file) =>
+      UAPersonalCatalog.prepareAsync(file, _publicCodes(), _personalFile.parent);
+
+  UAPersonalCatalog? _installedPreview;
   void replacePersonal(UAPersonalCatalog catalog) {
+    if (identical(_installedPreview, catalog)) return;
+    final codes = _publicCodes();
     catalog.save(_personalFile);
-    _personal = catalog;
+    final next = UAPersonalCatalog.open(_personalFile, codes);
+    _personal.close();
+    _personal = next;
+    _installedPreview = catalog;
+    if (_oldPersonal.existsSync()) _oldPersonal.deleteSync();
   }
 
   void removePersonal() {
+    if (_oldPersonal.existsSync()) _oldPersonal.deleteSync();
     if (_personalFile.existsSync()) _personalFile.deleteSync();
+    _personal.close();
+    _installedPreview = null;
     _personal = UAPersonalCatalog();
   }
 
@@ -68,7 +88,14 @@ class UAFoodDbDataSource {
       _dbPath = filePath;
       try {
         if (_personalFile.existsSync()) {
-          _personal = previewPersonal(_personalFile);
+          _personal = UAPersonalCatalog.open(_personalFile, _publicCodes());
+        } else if (_oldPersonal.existsSync()) {
+          final legacy = previewPersonal(_oldPersonal);
+          try {
+            if (legacy.count > 0) replacePersonal(legacy);
+          } finally {
+            legacy.close();
+          }
         }
       } on Object catch (error) {
         // A damaged personal file must not disable the public catalog.
@@ -147,6 +174,8 @@ class UAFoodDbDataSource {
     _db?.dispose();
     _db = null;
     _dbPath = null;
+    _personal.close();
+    _installedPreview = null;
     _personal = UAPersonalCatalog();
   }
 
@@ -255,10 +284,9 @@ class UAFoodDbDataSource {
     final ftsMatch = UATextNormalizer.toSafeFts5Match(trimmed, prefixLast: true);
     if (ftsMatch.isEmpty) return const [];
 
-    final personal = productKind == null || productKind == 'packaged'
-        ? _personal.search(norm)
-        : const <UAFoodProduct>[];
-    final page = personal.skip(offset).take(limit).toList();
+    final (page, publicOffset) = productKind == null || productKind == 'packaged'
+        ? _personal.search(ftsMatch, limit, offset)
+        : (<UAFoodProduct>[], offset);
     if (page.length == limit) return page;
     final kindClause = productKind != null ? 'AND v.product_kind = ?' : '';
     final params = <Object?>[
@@ -268,7 +296,7 @@ class UAFoodDbDataSource {
       norm,
       norm,
       limit - page.length,
-      offset > personal.length ? offset - personal.length : 0,
+      publicOffset,
     ];
 
     final rows = db.select(
